@@ -1,0 +1,24 @@
+name: List Game Passes (read-only)
+
+# Manually triggered. Lists the experience's Game Passes (id, name, on/off sale, price) and
+# matches them to the shop's offers. Read-only: creates, prices or changes nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: List passes
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+        run: python3 scripts/list_passes.py
