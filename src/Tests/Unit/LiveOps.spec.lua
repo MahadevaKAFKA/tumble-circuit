@@ -132,7 +132,7 @@ function Spec.run(m)
 	end
 	check("no empty COIN PACKS tab while they're off", not hasCoins and #visible == 5)
 	check("Coin packs never get a no-Robux owner preview", SC.Checkout({ preview = true, consumable = true, listed = true }) == "NotOnSale" and SC.Checkout({ preview = true, listed = true }) == "Preview")
-	check("Coin pack prices are proposals only (PREVIEW data, no live ids)", SC.PreviewTestData.coins_pouch == 49 and SC.IdFor(packs[1], m.PlaceholderIds) == nil)
+	check("Coin pack prices are proposals only (PREVIEW data); the products exist off sale and stay unlisted", SC.PreviewTestData.coins_pouch == 49 and SC.IdFor(packs[1], m.PlaceholderIds) == 3738003613 and not SC.Listed(packs[1], 0))
 	if PS then
 		local gd = Schema.Defaults()
 		gd.coins = 10

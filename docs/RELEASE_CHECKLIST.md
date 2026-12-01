@@ -49,28 +49,29 @@ Nothing goes public and nothing is for sale until you do the steps marked **YOU*
       paid random items).
 - [ ] Re-answer whenever you turn on anything paid.
 
-## 4. Passes and products (YOU, only if you want sales)
-Create them in **Monetization**, then send me the ids (numbers) or paste them into
-`PLACEHOLDER_IDS.lua`. Prices are set by you in the dashboard. The numbers below are only the
-proposals shown as PREVIEW in the shop.
+## 4. Passes and products (YOU set prices and switch sales on)
+On 2026-12-01 (with your approval) I created these in the Creator Dashboard, **off sale, no
+price**, and put their ids in `PLACEHOLDER_IDS.lua`. To sell one: open it in Monetization, set a
+price, switch it on sale, then tell me to set `ShopConfig.Flags.PaidOffers = true` (private
+deploy first). The proposed numbers are only the PREVIEW labels in the shop.
 
-| What | Type | Key in PLACEHOLDER_IDS | Proposed |
+| What | Type | Id | Proposed |
 |---|---|---|---|
-| Gridline (nameplate) | Game Pass | `GamePasses.Gridline` | 39 |
-| Reactor Glass (marble) | Game Pass | `GamePasses.ReactorGlass` | 79 |
-| Afterburn Ribbon (trail) | Game Pass | `GamePasses.AfterburnRibbon` | 79 |
-| Victory Pulse (podium) | Game Pass | `GamePasses.VictoryPulse` | 99 |
-| Pit Crew Pack (all three) | Game Pass | `GamePasses.PitCrewPack` | 149 |
-| Founder's Style Pack | Game Pass | `GamePasses.FounderPack` | — |
-| 400 / 900 / 2,000 / 4,500 Coins | Developer Products | `Products.CoinsPouch` / `CoinsCrate` / `CoinsVault` / `CoinsTreasury` | 49 / 99 / 199 / 399 |
-| Season 1 premium lane | Developer Product | `Products.SeasonPremium_S1` | — |
+| Gridline (nameplate) | Game Pass | 2104096403 | 39 |
+| Reactor Glass (marble) | Game Pass | 2105596376 | 79 |
+| Afterburn Ribbon (trail) | Game Pass | 2105044367 | 79 |
+| Victory Pulse (podium) | Game Pass | 2104312385 | 99 |
+| Pit Crew Pack (all three) | Game Pass | 2105056367 | 149 |
+| 400 Coins | Developer Product | 3738003613 | 49 |
+| 900 Coins | Developer Product | 3738003736 | 99 |
+| 2,000 Coins | Developer Product | 3738003834 | 199 |
+| 4,500 Coins | Developer Product | 3738003921 | 399 |
+| Founder's Style Pack / Season 1 premium lane / older single items | — | not created | — |
 
-- [ ] Then switch `ShopConfig.Flags.PaidOffers = true` (tell me; I deploy privately first).
+- [ ] Optional: upload an icon for each pass / product (512×512) in the dashboard.
+- [ ] Set prices, put on sale, then ask me to switch `PaidOffers` on.
 - [ ] Make one real test purchase per type and check: item appears, rejoin keeps it, a second
       purchase shows OWNED (passes), Coins arrive once (packs).
-- [ ] Optional: I can create the passes for you through Open Cloud if you add **game-pass:write**
-      (and **game-pass:read** to list them) to the API key; I still won't set prices or switch
-      sales on without your yes.
 
 ### Coin packs: a separate decision
 Coin packs are built but **off** (`ShopConfig.Flags.CoinPacks = false`,

@@ -173,7 +173,7 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 381.7 ms
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 314.8 ms
 PRINT	[TumbleCircuit] server ready (A6.0, protocol v19)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
@@ -652,7 +652,7 @@ WARN	[Shop] receipt for unknown product 999 - not granted
 WARN	[AntiCheat] x (1): Malformed x5.0 (test) - review, no action taken
 
 -- D commerce / security specs --
-PASS  as shipped: no product or Game Pass id is set (nothing purchasable)
+PASS  as shipped: nothing purchasable (paid offers OFF); only the 9 off-sale dashboard items have ids
 PASS  paid random capsules OFF (ENABLE_PAID_CAPSULES = false)
 PASS  ids must be positive whole numbers
 PASS  no prices written in the shop config (Roblox's localized price is shown)
@@ -1240,7 +1240,7 @@ info  mock gold run: 15.94 s
 -- Shop specs (launch catalog, bundles, checkout, preview, verification) --
 PASS  the five launch offers: permanent passes granting real shop-only items
 PASS  Pit Crew Pack = Reactor Glass + Afterburn Ribbon + Gridline (fixed contents)
-PASS  paid offers are OFF as shipped; no pass id configured; preview prices are the brief's proposals
+PASS  paid offers are OFF as shipped (passes exist off sale); preview prices are the brief's proposals
 PASS  sections: Featured shows the launch catalog; each offer sits in its section (D1 offers mapped too)
 PASS  listing windows and retirement: future / ended / retired offers are not listed
 PASS  future slots are designed but never listed
@@ -1351,7 +1351,7 @@ PASS  4 Coin packs, consumable Developer Products with a Coins amount and no ite
 PASS  Coin packs are unlisted while Flags.CoinPacks is off (the default)
 PASS  no empty COIN PACKS tab while they're off
 PASS  Coin packs never get a no-Robux owner preview
-PASS  Coin pack prices are proposals only (PREVIEW data, no live ids)
+PASS  Coin pack prices are proposals only (PREVIEW data); the products exist off sale and stay unlisted
 PASS  a Coin pack receipt adds 900 bought Coins once (replays are duplicates)
 PASS  Coin packs need the flag, paid offers on AND PolicyService allowing paid random items
 PASS  schema v8

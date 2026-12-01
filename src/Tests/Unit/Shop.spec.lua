@@ -37,7 +37,7 @@ function Spec.run(m)
 	check("the five launch offers: permanent passes granting real shop-only items", okFive)
 	local pack = SC.BySku.pit_crew_pack
 	check("Pit Crew Pack = Reactor Glass + Afterburn Ribbon + Gridline (fixed contents)", #pack.grants == 3 and pack.grants[1] == "reactor_glass" and pack.grants[2] == "trail_afterburn" and pack.grants[3] == "plate_gridline")
-	check("paid offers are OFF as shipped; no pass id configured; preview prices are the brief's proposals", SC.Flags.PaidOffers == false and SC.IdFor(pack, m.PlaceholderIds) == nil and SC.PreviewTestData.gridline == 39 and SC.PreviewTestData.reactor_glass == 79 and SC.PreviewTestData.afterburn_ribbon == 79 and SC.PreviewTestData.victory_pulse == 99 and SC.PreviewTestData.pit_crew_pack == 149)
+	check("paid offers are OFF as shipped (passes exist off sale); preview prices are the brief's proposals", SC.Flags.PaidOffers == false and SC.IdFor(pack, m.PlaceholderIds) == 2105056367 and SC.PreviewTestData.gridline == 39 and SC.PreviewTestData.reactor_glass == 79 and SC.PreviewTestData.afterburn_ribbon == 79 and SC.PreviewTestData.victory_pulse == 99 and SC.PreviewTestData.pit_crew_pack == 149)
 	local feat = {}
 	for _, o in ipairs(SC.InSection("Featured", now)) do
 		feat[o.sku] = true

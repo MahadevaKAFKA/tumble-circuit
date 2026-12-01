@@ -20,13 +20,17 @@ function Spec.run(m)
 	end
 	local SC, Ids, Schema, C = m.ShopConfig, m.PlaceholderIds, m.PlayerDataSchema, m.Catalog
 	------------------------------------------------------------------ off as shipped
-	local anyId = false
+	-- 2026-12-01: the owner approved creating the launch passes and Coin packs OFF SALE in the
+	-- dashboard; those 9 have ids, nothing else does, and paid offers stay off
+	local withId, expected = {}, { gridline = true, reactor_glass = true, afterburn_ribbon = true, victory_pulse = true, pit_crew_pack = true, coins_pouch = true, coins_crate = true, coins_vault = true, coins_treasury = true }
+	local onlyExpected = true
 	for _, offer in ipairs(SC.Offers) do
 		if SC.IdFor(offer, Ids) then
-			anyId = true
+			withId[#withId + 1] = offer.sku
+			onlyExpected = onlyExpected and expected[offer.sku] == true
 		end
 	end
-	check("as shipped: no product or Game Pass id is set (nothing purchasable)", not anyId and next(SC.ProductMap(Ids)) == nil)
+	check("as shipped: nothing purchasable (paid offers OFF); only the 9 off-sale dashboard items have ids", SC.Flags.PaidOffers == false and SC.Flags.CoinPacks == false and #withId == 9 and onlyExpected, table.concat(withId, ","))
 	check("paid random capsules OFF (ENABLE_PAID_CAPSULES = false)", Ids.ENABLE_PAID_CAPSULES == false)
 	check("ids must be positive whole numbers", SC.IdFor(SC.Offers[1], { Products = { MarblePolishedCopper = "123" } }) == nil and SC.IdFor(SC.Offers[1], { Products = { MarblePolishedCopper = 1.5 } }) == nil and SC.IdFor(SC.Offers[1], { Products = { MarblePolishedCopper = 42 } }) == 42)
 	local noPrice, realItems = true, true

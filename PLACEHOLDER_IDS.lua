@@ -41,21 +41,24 @@ return {
 		-- LaunchAfterimage = <id>,
 		-- release push 4: Coin packs (consumable; also needs ShopConfig.Flags.CoinPacks and
 		-- ENABLE_PAID_CAPSULES below - see docs/RELEASE_CHECKLIST.md)
-		-- CoinsPouch = <id>,
-		-- CoinsCrate = <id>,
-		-- CoinsVault = <id>,
-		-- CoinsTreasury = <id>,
+		-- created 2026-12-01 in the Creator Dashboard, OFF SALE with no price (owner approved
+		-- creating them; prices and sales stay the owner's call)
+		CoinsPouch = 3738003613, -- 400 Coins
+		CoinsCrate = 3738003736, -- 900 Coins
+		CoinsVault = 3738003834, -- 2,000 Coins
+		CoinsTreasury = 3738003921, -- 4,500 Coins
 	},
 	-- D: Founder's Style Pack (a permanent Game Pass)
 	GamePasses = {
 		-- FounderPack = <id>,
 		-- 2026-11-27 launch catalog (permanent passes; create them, paste the ids, then the
 		-- owner switches ShopConfig.Flags.PaidOffers on - see docs/SHOP.md)
-		-- Gridline = <id>,
-		-- ReactorGlass = <id>,
-		-- AfterburnRibbon = <id>,
-		-- VictoryPulse = <id>,
-		-- PitCrewPack = <id>,
+		-- created 2026-12-01, OFF SALE with no price
+		Gridline = 2104096403,
+		ReactorGlass = 2105596376,
+		AfterburnRibbon = 2105044367,
+		VictoryPulse = 2104312385,
+		PitCrewPack = 2105056367,
 	},
 	-- D2: paid random capsules. OFF. Changing this needs the owner's explicit, informed decision.
 	-- Release push 4: the only paid route to a case is Coins bought in a Coin pack, and only

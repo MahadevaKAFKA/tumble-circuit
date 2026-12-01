@@ -18,6 +18,14 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Shop ids (v48, private)
+
+- With the owner's approval (and their cloud-browser sign-in), created the 5 launch Game Passes
+  and the 4 Coin pack Developer Products in the Creator Dashboard, **off sale, no price**, and set
+  their ids in PLACEHOLDER_IDS.lua (table in docs/RELEASE_CHECKLIST.md). `PaidOffers` and
+  `CoinPacks` stay off, so nothing is purchasable. If Roblox counts the creator as owning their
+  own passes, the owner's account will show those items as owned.
+
 ## 2026-12-01 — Release push 5: animated skin previews (v47, private)
 
 - Animated skins now move in the GARAGE and SHOP previews too (shared `SkinAnim`, the same maths
