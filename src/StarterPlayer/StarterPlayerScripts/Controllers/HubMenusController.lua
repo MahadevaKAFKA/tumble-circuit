@@ -22,6 +22,7 @@ local TrackDefinitions = require(Shared:WaitForChild("TrackDefinitions"))
 local Utility = require(Shared:WaitForChild("Utility"))
 local UIKit = require(script.Parent:WaitForChild("UIKit"))
 local ItemSwatch = require(script.Parent:WaitForChild("ItemSwatch"))
+local SkinAnim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SkinAnim"))
 
 local palette = UIKit.Palette
 
@@ -155,6 +156,9 @@ function HubMenus.new(deps)
 		elseif self.previewModel and self.garage.Visible then
 			self.previewAngle = (self.previewAngle or 0) + dt * 0.9
 			self.previewModel:PivotTo(CFrame.Angles(0.35, self.previewAngle, 0))
+			if not UIKit.Motion.reduced then
+				SkinAnim.Step(self.previewModel, os.clock()) -- release push 5: animated skins in the GARAGE
+			end
 		end
 	end))
 	return self

@@ -29,6 +29,7 @@ ok    src/ReplicatedStorage/Shared/RoundProtocol.lua
 ok    src/ReplicatedStorage/Shared/RouteTracker.lua
 ok    src/ReplicatedStorage/Shared/SeasonConfig.lua
 ok    src/ReplicatedStorage/Shared/ShopConfig.lua
+ok    src/ReplicatedStorage/Shared/SkinAnim.lua
 ok    src/ReplicatedStorage/Shared/SocialConfig.lua
 ok    src/ReplicatedStorage/Shared/TimeTrialRules.lua
 ok    src/ReplicatedStorage/Shared/TrackDefinitions.lua
@@ -172,7 +173,7 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 360.9 ms
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 381.7 ms
 PRINT	[TumbleCircuit] server ready (A6.0, protocol v19)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
@@ -1316,7 +1317,8 @@ PASS  overtake pop: 'P5 -> P3' shows '+2 · P3' in mint, losing places shows cor
 PASS  no pop when the place doesn't change or isn't known
 PASS  victory confetti starts across the top of the screen and falls
 PASS  the skin animator skips Low graphics and Reduced Motion
-PASS  the skin animator only writes Color / Transparency (never Size, physics or CFrame)
+PASS  the skin animator only writes Color / Transparency (never Size, physics, CFrame or attributes)
+PASS  GARAGE and SHOP previews animate skins the same way (and stay still with Reduced Motion)
 PASS  contact sparks: local only, Reduced Motion / Low off, with a cooldown
 PASS  MarbleLook tags animated parts with TC_Anim / TC_Index / TC_BaseColor
 PASS  only your own win plays the victory rain (Reduced Motion passed through)
@@ -1367,4 +1369,4 @@ PASS  tips wait 10 s after joining, 75 s between tips, never while racing or wit
 PASS  INVITE uses Roblox's own prompt after CanSendGameInviteAsync, and rewards nothing
 PASS  the loadout's unlock buttons see earned Coins only
 
-1078 passed, 0 failed (+ 0 syntax failures)
+1079 passed, 0 failed (+ 0 syntax failures)

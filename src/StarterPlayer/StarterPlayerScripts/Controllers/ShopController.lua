@@ -36,6 +36,7 @@ local ShopConfig = require(Shared:WaitForChild("ShopConfig"))
 local Utility = require(Shared:WaitForChild("Utility"))
 local UIKit = require(script.Parent:WaitForChild("UIKit"))
 local ItemSwatch = require(script.Parent:WaitForChild("ItemSwatch"))
+local SkinAnim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SkinAnim"))
 
 local palette = UIKit.Palette
 
@@ -700,6 +701,9 @@ function Shop:_stepPreview(dt)
 			self.angle = self.angle + dt * 0.8
 		end
 		self.model:PivotTo(CFrame.Angles(0.3, self.angle, 0))
+		if not self.reduced then
+			SkinAnim.Step(self.model, os.clock()) -- release push 5: animated skins move in the preview too
+		end
 	end
 	if self.trailDot and self.trailItem then
 		local size = self.flat.AbsoluteSize

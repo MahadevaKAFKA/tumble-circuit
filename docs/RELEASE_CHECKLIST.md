@@ -36,6 +36,11 @@ Nothing goes public and nothing is for sale until you do the steps marked **YOU*
 - [ ] **Genre**: Racing (or Obby & Platformer if you prefer the marble-run angle).
 - [ ] **Max players**: keep the measured number (BUILD_STATUS); don't raise it without a test.
 - [ ] **Devices**: phone, tablet, computer (console only after a gamepad test).
+- [ ] **Private servers**: free or a price you choose (Monetization → Private Servers); every
+      mode, Ranked excepted, works the same in them.
+- [ ] **Sounds**: the game runs silent until sound ids are set in `PLACEHOLDER_IDS.lua` →
+      `Sounds` / `Music`. Pick Roblox-uploaded (free) audio in the Creator Store and send me the
+      ids; I can't check by ear that a sound fits.
 
 ## 3. Experience Questionnaire / maturity (YOU)
 - [ ] Answer for what is actually in the game: cartoon marble racing, no violence, no blood, no

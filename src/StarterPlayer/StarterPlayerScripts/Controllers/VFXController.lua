@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AbilityConfig = require(Shared:WaitForChild("AbilityConfig"))
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local Protocol = require(Shared:WaitForChild("Protocol"))
+local SkinAnim = require(Shared:WaitForChild("SkinAnim"))
 
 local VFXController = {}
 VFXController.__index = VFXController
@@ -260,27 +261,9 @@ function VFXController:_trailsLocal(now)
 	end
 end
 
--- release push (pure): an animated skin part's colour / transparency at time t.
--- kind: Hue (accent hue drifts), Rainbow (fast full spectrum), Pulse (glow breathes),
--- Flicker (lava shimmer), Twinkle (each speckle on its own beat). Returns color, transparency.
-function VFXController.SkinFrame(kind, base, t, index)
-	index = index or 1
-	if kind == "Hue" or kind == "Rainbow" then
-		local h, s, v = base:ToHSV()
-		local speed = kind == "Rainbow" and 0.35 or 0.08
-		return Color3.fromHSV((h + t * speed + index * 0.17) % 1, math.max(s, 0.55), math.max(v, 0.85)), 0
-	elseif kind == "Pulse" then
-		local k = 0.5 + 0.5 * math.sin(t * 4 + index)
-		return base:Lerp(Color3.new(1, 1, 1), 0.25 * k), 0.35 * (1 - k)
-	elseif kind == "Flicker" then
-		local k = 0.5 + 0.25 * math.sin(t * 7.3 + index * 1.7) + 0.25 * math.sin(t * 13.1 + index)
-		return base:Lerp(Color3.fromRGB(255, 230, 120), 0.4 * k), 0
-	elseif kind == "Twinkle" then
-		local k = 0.5 + 0.5 * math.sin(t * 3 + index * 2.39)
-		return base, 0.8 * (1 - k)
-	end
-	return base, 0
-end
+-- release push: animated skins - the colour maths lives in Shared/SkinAnim (also used by the
+-- GARAGE / SHOP previews and the case reveal); kept here under the old name for the specs
+VFXController.SkinFrame = SkinAnim.Frame
 
 function VFXController:_animateSkins(now)
 	if self.low or self.reducedMotion or not self.marbles then
@@ -293,22 +276,8 @@ function VFXController:_animateSkins(now)
 	local camera = workspace.CurrentCamera
 	local camPos = camera and camera.CFrame.Position or Vector3.zero
 	for _, ball in ipairs(self.marbles:GetChildren()) do
-		local kind = ball:GetAttribute("TC_Anim")
-		if kind and ball:IsA("BasePart") and (ball.Position - camPos).Magnitude < 160 then
-			for _, part in ipairs(ball:GetChildren()) do
-				local index = part:IsA("BasePart") and part:GetAttribute("TC_Index")
-				local base = index and part:GetAttribute("TC_BaseColor")
-				if typeof(base) == "Color3" then
-					local color, transparency = VFXController.SkinFrame(kind, base, now, index)
-					part.Color = color
-					part.Transparency = transparency
-				end
-			end
-			local base = ball:GetAttribute("TC_BaseColor")
-			if kind == "Rainbow" and typeof(base) == "Color3" then
-				local h = (now * 0.12) % 1
-				ball.Color = base:Lerp(Color3.fromHSV(h, 0.35, 1), 0.5)
-			end
+		if ball:IsA("BasePart") and ball:GetAttribute("TC_Anim") and (ball.Position - camPos).Magnitude < 160 then
+			SkinAnim.Step(ball, now)
 		end
 	end
 end

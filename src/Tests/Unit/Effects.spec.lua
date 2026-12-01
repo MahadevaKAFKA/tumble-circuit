@@ -111,7 +111,11 @@ function Spec.run(m)
 	local vfx = read("src/StarterPlayer/StarterPlayerScripts/Controllers/VFXController.lua")
 	local animBody = vfx:match("function VFXController:_animateSkins.-\nend\n") or ""
 	check("the skin animator skips Low graphics and Reduced Motion", animBody:find("self%.low or self%.reducedMotion") ~= nil)
-	check("the skin animator only writes Color / Transparency (never Size, physics or CFrame)", animBody ~= "" and not animBody:find("%.Size%s*=") and not animBody:find("CustomPhysicalProperties") and not animBody:find("%.CFrame%s*=") and not animBody:find("SetAttribute"))
+	local skinSrc = read("src/ReplicatedStorage/Shared/SkinAnim.lua")
+	check("the skin animator only writes Color / Transparency (never Size, physics, CFrame or attributes)", skinSrc ~= "" and animBody:find("SkinAnim%.Step") ~= nil and not skinSrc:find("%.Size%s*=") and not skinSrc:find("CustomPhysicalProperties") and not skinSrc:find("%.CFrame%s*=") and not skinSrc:find("SetAttribute") and not skinSrc:find("Anchored"))
+	local shopSrc = read("src/StarterPlayer/StarterPlayerScripts/Controllers/ShopController.lua")
+	local hubSrc = read("src/StarterPlayer/StarterPlayerScripts/Controllers/HubMenusController.lua")
+	check("GARAGE and SHOP previews animate skins the same way (and stay still with Reduced Motion)", shopSrc:find("if not self%.reduced then%s+SkinAnim%.Step%(self%.model") ~= nil and hubSrc:find("if not UIKit%.Motion%.reduced then%s+SkinAnim%.Step%(self%.previewModel") ~= nil)
 	local sparkBody = vfx:match("function VFXController:_contactSparks.-\nend\n") or ""
 	check("contact sparks: local only, Reduced Motion / Low off, with a cooldown", sparkBody:find("self%.low or self%.reducedMotion") ~= nil and sparkBody:find("nextSpark") ~= nil and not sparkBody:find("FireServer"))
 	local look = read("src/ReplicatedStorage/Shared/MarbleLook.lua")

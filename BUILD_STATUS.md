@@ -18,6 +18,11 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 5: animated skin previews (v47, private)
+
+- Animated skins now move in the GARAGE and SHOP previews too (shared `SkinAnim`, the same maths
+  as in races; still with Reduced Motion). Checks: 1079 offline. **Implemented, untested.**
+
 ## 2026-12-01 — Release push 4: transactions and release readiness (v46, private)
 
 - **Daily login streak**: 7-day track (20 / 25 / 30 / 35 / 40 / 50 / 100 Coins, ~300 a week),
