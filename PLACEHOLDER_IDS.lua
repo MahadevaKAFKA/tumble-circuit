@@ -12,20 +12,22 @@
 
 return {
 	Sounds = {
-		-- RunStart = "rbxassetid://<id>",
-		-- Finish = "rbxassetid://<id>",
-		-- BumperKick = "rbxassetid://<id>",
-		-- Respawn = "rbxassetid://<id>",
-		-- Checkpoint = "rbxassetid://<id>",
-		-- UIClick = "rbxassetid://<id>",
+		-- 2026-12-01: Roblox-uploaded audio from the Creator Store (creator "Roblox", free for any
+		-- experience), picked by name and length; not yet checked by ear in the game.
+		RunStart = "rbxassetid://17208361335", -- Roblox GUI - Notification High
+		Finish = "rbxassetid://12222253", -- victory.wav
+		BumperKick = "rbxassetid://12222140", -- snap.wav
+		Respawn = "rbxassetid://12222200", -- swoosh.wav
+		Checkpoint = "rbxassetid://12221990", -- electronicpingshort.wav
+		UIClick = "rbxassetid://15675059323", -- Roblox_UI_Bright_Click
 		-- 2026-11-26 speed feel (a looped roll + short distinct cues)
-		-- Roll = "rbxassetid://<id>", -- looped; pitch and volume follow speed
-		-- Boost = "rbxassetid://<id>",
-		-- Shield = "rbxassetid://<id>",
-		-- Land = "rbxassetid://<id>",
+		-- Roll = "rbxassetid://<id>", -- looped; pitch and volume follow speed (no Roblox-made loop fits yet)
+		Boost = "rbxassetid://15674975792", -- Roblox_UI_Whoosh_03
+		Shield = "rbxassetid://15675043410", -- Roblox_UI_Tonal_Stinger
+		Land = "rbxassetid://12221944", -- bass.wav
 	},
 	Music = {
-		-- Practice = "rbxassetid://<id>",
+		Practice = "rbxassetid://15675069601", -- Roblox_UI_Loop_Calm_Music (1:35 loop)
 	},
 	-- D: optional direct-sale cosmetics (Developer Products). Number ids only, e.g. 1234567890.
 	Products = {

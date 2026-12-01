@@ -1,6 +1,7 @@
 --[[
-	SoundController — routes named cues to sounds. Silent by default: a cue with no id in
-	PLACEHOLDER_IDS (all of them in A1) does nothing. No external audio is required to play.
+	SoundController — routes named cues to sounds. A cue with no id in PLACEHOLDER_IDS does
+	nothing. 2026-12-01: Roblox-uploaded Creator Store sounds are configured for most cues and a
+	quiet background loop (Music.Practice).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ SoundController.__index = SoundController
 function SoundController.new(placeholderIds)
 	local self = setmetatable({}, SoundController)
 	self.ids = (placeholderIds and placeholderIds.Sounds) or {}
+	self.musicIds = (placeholderIds and placeholderIds.Music) or {}
 	self.cache = {}
 	return self
 end
@@ -26,6 +28,34 @@ function SoundController:SetVolumes(music, sfx)
 	for _, sound in pairs(self.cache) do
 		sound.Volume = GameConfig.Audio.MasterVolume * self.sfx
 	end
+	self:_music()
+end
+
+-- release push 8: a quiet looped background track (Music.Practice) at the MUSIC setting's level;
+-- the slider at 0 stops it. Silent when no id is configured.
+SoundController.MusicLevel = 0.3
+function SoundController:_music()
+	local id = self.musicIds.Practice
+	if type(id) ~= "string" or not string.match(id, "^rbxassetid://%d+$") then
+		return false
+	end
+	local music = self.musicSound
+	if not music then
+		music = Instance.new("Sound")
+		music.Name = "TC_Music"
+		music.SoundId = id
+		music.Looped = true
+		music.Parent = SoundService
+		self.musicSound = music
+	end
+	local level = self.music or 0.6
+	music.Volume = GameConfig.Audio.MasterVolume * level * SoundController.MusicLevel
+	if level > 0 and not music.IsPlaying then
+		music:Play()
+	elseif level <= 0 and music.IsPlaying then
+		music:Stop()
+	end
+	return true
 end
 
 function SoundController:Play(name)
@@ -86,6 +116,10 @@ function SoundController:Destroy()
 	if self.roll then
 		self.roll:Destroy()
 		self.roll = nil
+	end
+	if self.musicSound then
+		self.musicSound:Destroy()
+		self.musicSound = nil
 	end
 end
 

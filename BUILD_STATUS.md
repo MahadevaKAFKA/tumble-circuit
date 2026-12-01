@@ -18,6 +18,16 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 8: sound (v51, private)
+
+- The game was silent (every sound id empty). Picked Roblox-uploaded audio from the Creator Store
+  (creator "Roblox", usable by any experience) by name and length: race start (Notification
+  High), finish (victory.wav), checkpoint (electronicpingshort.wav), respawn (swoosh.wav), bumper
+  (snap.wav), landing (bass.wav), boost (UI Whoosh 03), shield (UI Tonal Stinger), UI click (UI
+  Bright Click), and a quiet looped background track (UI Loop Calm Music, at 30% of the MUSIC
+  slider; 0 stops it). The rolling loop stays silent (no Roblox-made loop fits).
+- **Not checked by ear**: none of these has been heard in the game yet.
+
 ## 2026-12-01 — Release push 7: adaptive graphics + skin animator cache (v50, private)
 
 - **Auto graphics was Low on every phone**, which turned off finish bursts, animated skins, contact
