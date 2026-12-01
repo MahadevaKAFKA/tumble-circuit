@@ -29,7 +29,10 @@ Nothing goes public and nothing is for sale until you do the steps marked **YOU*
 - [ ] **Name**: e.g. `[SEASON 1] Tumble Circuit: Chaos Drop` (the tag is optional; remove it when
       the season ends).
 - [ ] **Description**: copy in `docs/LAUNCH_KIT.md`; mention the modes (Classic / Sprint /
-      Knockout / Team Race), Ranked, daily streak, and that everything sold is cosmetic.
+      Knockout / Team Race), Ranked, daily streak, and that everything sold is cosmetic. Add the
+      launch code, e.g. "Use code RELEASE for 300 Coins!" (codes live in
+      `src/ReplicatedStorage/Shared/PromoCodes.lua`; ask me to add one per update or likes
+      milestone).
 - [ ] **Icon** (512×512) and **thumbnails** (1920×1080, 3–5 of them). Use real screenshots from
       the game: a Knockout cut line, a Rainbow Road marble mid-race, the VICTORY screen, the rank
       card. Nothing invented.

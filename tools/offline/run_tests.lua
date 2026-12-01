@@ -145,6 +145,8 @@ modules.VFXPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/VFXCo
 modules.DailyRewards = H.module("ReplicatedStorage/Shared/DailyRewards")
 modules.Wallet = H.module("ReplicatedStorage/Shared/Wallet")
 modules.Onboarding = H.module("ReplicatedStorage/Shared/Onboarding")
+modules.PromoCodes = H.module("ReplicatedStorage/Shared/PromoCodes")
+modules.LiveEvents = H.module("ReplicatedStorage/Shared/LiveEvents")
 H.stubServices = { Players = {} }
 modules.LiveOpsService = H.module("ServerScriptService/Services/LiveOpsService")
 H.stubServices = { Players = {}, SocialService = {}, RunService = {}, TweenService = {}, UserInputService = {} }

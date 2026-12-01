@@ -18,6 +18,18 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 6: codes, weekend event, kinder streak (v49, private)
+
+- Research (Roblox marble / racing games, launch and retention guides): codes for launches and
+  milestones, weekend events and forgiving daily rewards are standard.
+- **Codes** (MORE > CODES): RELEASE (300 Coins), SEASON1 (150, until 21 Dec), CHAOSDROP (100,
+  until 31 Jan). Server-checked, once per player, earned Coins; list in `Shared/PromoCodes.lua`.
+  Schema v9 `codesRedeemed`, protocol v20 `RequestRedeemCode`.
+- **Weekend Rush**: every Saturday and Sunday (UTC) season XP counts double (Coins unchanged); a
+  hub chip shows "WEEKEND RUSH · 2x SEASON XP · ENDS IN ...".
+- **Daily streak**: one missed day is now forgiven; two missed days in a row restart it.
+- Checks: 1090 offline. **Implemented, untested** on a device.
+
 ## 2026-12-01 — Shop ids (v48, private)
 
 - With the owner's approval (and their cloud-browser sign-in), created the 5 launch Game Passes

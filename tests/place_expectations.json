@@ -465,6 +465,7 @@
     "RequestShopPreviewReset",
     "Gold",
     "ModeEvent",
-    "RequestHintSeen"
+    "RequestHintSeen",
+    "RequestRedeemCode"
   ]
 }

@@ -71,7 +71,8 @@
 
 local RoundProtocol = {}
 
-RoundProtocol.Version = 19 -- v19 (2026-12-01 release push 4): RequestHintSeen(id); ProgressionNotice kind "Daily"
+RoundProtocol.Version = 20 -- v20 (2026-12-01 release push 6): RequestRedeemCode(text); ProgressionNotice kind "Code"
+-- v19 (2026-12-01 release push 4): RequestHintSeen(id); ProgressionNotice kind "Daily"
 -- v18 (2026-12-01 release push): ModeEvent (knockout cuts), snapshot raceMode / nextMode / teams
 -- v17 (2026-11-27 shop brief): RequestShopPurchase(sku), RequestShopPreviewReset
 -- v16 (2026-11-26 ranked/challenges): RequestRankedOptIn/RankState, RequestChallenge/ChallengeState
@@ -157,6 +158,8 @@ RoundProtocol.Remotes = {
 	RequestShopPreviewReset = { Direction = "ClientToServer", Args = {}, MinInterval = 2 },
 	-- v19: a one-time hub tip was shown (Onboarding ids only; the server ignores anything else)
 	RequestHintSeen = { Direction = "ClientToServer", Args = { { type = "string", maxLength = 24 } }, MinInterval = 1 },
+	-- v20: a typed promo code (the server normalizes and checks it; one try per 2 s)
+	RequestRedeemCode = { Direction = "ClientToServer", Args = { { type = "string", maxLength = 30 } }, MinInterval = 2 },
 }
 
 RoundProtocol.States = {

@@ -12,6 +12,7 @@ local CapsuleOdds = require(Shared:WaitForChild("CapsuleOdds"))
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local SeasonConfig = require(Shared:WaitForChild("SeasonConfig"))
+local LiveEvents = require(Shared:WaitForChild("LiveEvents"))
 local Utility = require(Shared:WaitForChild("Utility"))
 
 local SeasonService = {}
@@ -73,6 +74,8 @@ function SeasonService:AddXp(player, amount)
 	if type(amount) ~= "number" or amount <= 0 then
 		return
 	end
+	-- release push 6: Weekend Rush (Sat / Sun UTC) doubles season XP; Coins are unchanged
+	amount = amount * LiveEvents.XpMultiplier(self.clock())
 	local updated = self.data:Update(player, function(data)
 		SeasonConfig.AddXp(data.season, amount, self.clock())
 	end)

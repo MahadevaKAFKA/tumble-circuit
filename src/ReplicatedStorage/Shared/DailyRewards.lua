@@ -3,8 +3,9 @@
 	server (LiveOpsService grants) and the client (the calendar card).
 
 	* One claim per UTC day, granted automatically when you join (or when the day rolls over
-	  while you play). Claiming on the day after your last claim continues the streak;
-	  missing a day starts again at day 1.
+	  while you play). Claiming on the day after your last claim continues the streak.
+	  Release push 6: ONE missed day is forgiven (research: don't punish a missed day so hard
+	  that players quit); missing two days in a row starts again at day 1.
 	* Days 1-6 pay a few earned Coins; day 7 pays 100 Coins and, the first time, the Seven-Day
 	  Spark trail (earned only, never sold). Later weeks repeat the Coins.
 	* About 300 Coins a week for a daily player (~8% of an active player's quest Coins), so the
@@ -24,6 +25,7 @@ DailyRewards.Track = {
 }
 DailyRewards.Length = #DailyRewards.Track
 DailyRewards.MaxStreak = 100000
+DailyRewards.GraceDays = 1 -- missed days forgiven between two claims
 
 function DailyRewards.Today(now)
 	return math.floor((now or os.time()) / 86400)
@@ -56,7 +58,8 @@ function DailyRewards.Next(state, today)
 	if state.lastDay == today and state.streak > 0 then
 		return ((state.streak - 1) % DailyRewards.Length) + 1, true, false
 	end
-	local continues = state.streak > 0 and state.lastDay == today - 1
+	local gap = today - state.lastDay
+	local continues = state.streak > 0 and gap >= 1 and gap <= 1 + DailyRewards.GraceDays
 	local slot = continues and (state.streak % DailyRewards.Length) + 1 or 1
 	return slot, continues, true
 end
@@ -100,13 +103,14 @@ function DailyRewards.Calendar(state, today)
 	return cells
 end
 
--- Coins a player collects over `days` days claiming `run` days in a row then missing one
--- (run >= days = every day). Used by EconomyModel.
-function DailyRewards.CoinsOver(days, run)
+-- Coins a player collects over `days` days claiming `run` days in a row then missing `miss`
+-- days (default 2, which breaks the streak; run >= days = every day). Used by EconomyModel.
+function DailyRewards.CoinsOver(days, run, miss)
+	miss = miss or 2
 	local state = DailyRewards.Default()
 	local total = 0
 	for day = 1, days do
-		local inRun = run >= days or ((day - 1) % (run + 1)) < run
+		local inRun = run >= days or ((day - 1) % (run + miss)) < run
 		if inRun then
 			local reward = DailyRewards.Claim(state, 1000 + day, function()
 				return true

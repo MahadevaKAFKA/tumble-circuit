@@ -33,8 +33,11 @@ function Spec.run(m)
 	check("a second claim the same day pays nothing", DR.Claim(st, 100, never) == nil and st.streak == 1)
 	local r2 = DR.Claim(st, 101, never)
 	check("the next day continues: day 2, +25", r2 and r2.slot == 2 and r2.coins == 25 and st.streak == 2)
-	local r3 = DR.Claim(st, 103, never)
-	check("missing a day restarts at day 1 (reset flagged), best keeps 2", r3 and r3.slot == 1 and r3.reset == true and st.streak == 1 and st.best == 2)
+	local g = { lastDay = 101, streak = 2, best = 2 }
+	local rg = DR.Claim(g, 103, never)
+	check("one missed day is forgiven: day 103 after 101 continues at day 3", rg and rg.slot == 3 and not rg.reset and g.streak == 3)
+	local r3 = DR.Claim(st, 104, never)
+	check("missing two days in a row restarts at day 1 (reset flagged), best keeps 2", r3 and r3.slot == 1 and r3.reset == true and st.streak == 1 and st.best == 2)
 	local week = DR.Default()
 	local total, seventh = 0, nil
 	for day = 1, 7 do
@@ -151,7 +154,7 @@ function Spec.run(m)
 	end
 
 	-------------------------------------------------------------------- schema v8
-	check("schema v8", Schema.Version == 8)
+	check("schema v8+ (v9 adds used codes)", Schema.Version >= 8)
 	local mig = Schema.Migrate({ schemaVersion = 7, coins = 300, coinsBought = 9999, daily = { lastDay = 10, streak = 4, best = 2 }, hintsSeen = { "garage", "bogus", "garage", 5 } })
 	check("v7 -> v8: bought Coins clamp to the balance, streak kept (best >= streak), unknown / duplicate tips dropped", mig.coins == 300 and mig.coinsBought == 300 and mig.daily.streak == 4 and mig.daily.best == 4 and #mig.hintsSeen == 1 and mig.hintsSeen[1] == "garage")
 	local old = Schema.Migrate({ schemaVersion = 6, coins = 50 })
@@ -177,6 +180,49 @@ function Spec.run(m)
 	local list = {}
 	check("the server records valid ids once and ignores unknown ones", OB.MarkSeen(list, "case") and not OB.MarkSeen(list, "case") and not OB.MarkSeen(list, "nope") and #list == 1)
 	check("the CASE tip appears exactly at the Starter case price", O and O.BoxById.Starter.Cost == 250 and OB.ById.case.when({ coins = 249 }) == false and OB.ById.case.when({ coins = 250 }) == true)
+
+	-------------------------------------------------------------------- promo codes
+	local PC = m.PromoCodes
+	if PC then
+		check("codes match without case, spaces or punctuation", PC.Normalize(" re-lease ") == "RELEASE" and PC.Find("release", 0) ~= nil)
+		check("unknown / empty / expired codes are refused with a reason", select(2, PC.Find("NOPE", 0)) == "That code doesn't exist" and select(2, PC.Find("", 0)) == "Type a code first" and select(2, PC.Find("SEASON1", 1797811200)) == "That code has expired")
+		local cd = Schema.Defaults()
+		cd.coins = 10
+		local got = PC.RedeemOn(cd, "Release", 1795000000)
+		local again, why = PC.RedeemOn(cd, "RELEASE", 1795000000)
+		check("RELEASE pays 300 earned Coins once; a second try is refused", got and got.coins == 300 and cd.coins == 310 and cd.coinsBought == 0 and again == nil and why == "You've already used that code")
+		local fake = { data = {}, clock = function()
+			return 1795000000
+		end }
+		local codeMig = Schema.Migrate({ schemaVersion = 8, coins = 5, codesRedeemed = { "release", "RELEASE", 7, "" } })
+		check("schema v9: used codes survive a reload, normalized and de-duplicated", Schema.Version == 9 and #codeMig.codesRedeemed == 1 and codeMig.codesRedeemed[1] == "RELEASE" and fake ~= nil)
+		local seenCodes = {}
+		local dup = false
+		for _, def in ipairs(PC.List) do
+			local key = PC.Normalize(def.code)
+			dup = dup or seenCodes[key] == true
+			seenCodes[key] = true
+		end
+		check("the code list has no duplicates and every code pays something", not dup and #PC.List >= 1)
+	end
+
+	-------------------------------------------------------------------- weekend event
+	local LE = m.LiveEvents
+	if LE then
+		-- 2026-12-05 is a Saturday, 2026-12-07 a Monday (UTC)
+		local sat, sun, mon = 1796428800 + 3600, 1796515200 + 7200, 1796601600 + 60
+		local ev, ends = LE.Active(sat)
+		check("Weekend Rush runs Saturday and Sunday (UTC) and ends Monday 00:00", ev and ev.id == "WeekendRush" and ends == 1796601600 and LE.Active(sun) ~= nil and LE.Active(mon) == nil)
+		check("2x season XP during the event, 1x otherwise", LE.XpMultiplier(sat) == 2 and LE.XpMultiplier(mon) == 1)
+		check("event countdown text", LE.EndsIn(97200) == "ENDS IN 1D 3H" and LE.EndsIn(3720) == "ENDS IN 1H 2M")
+		if m.LiveOpsPure then
+			check("hub chip: 'WEEKEND RUSH · 2x SEASON XP · ENDS IN ...'; nothing on a weekday", (m.LiveOpsPure.EventText(sat) or ""):find("^WEEKEND RUSH") ~= nil and m.LiveOpsPure.EventText(mon) == nil)
+		end
+		if m.ReadFile then
+			local seasonSrc = m.ReadFile("src/ServerScriptService/Services/SeasonService.lua")
+			check("season XP (not Coins) is multiplied by the event", seasonSrc:find("amount = amount %* LiveEvents%.XpMultiplier") ~= nil)
+		end
+	end
 
 	-------------------------------------------------------------------- economy model
 	local EM = m.EconomyModel

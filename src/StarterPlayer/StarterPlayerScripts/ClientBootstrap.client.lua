@@ -432,7 +432,7 @@ maid:Give(require(Controllers:WaitForChild("LiveOpsController")).new({ remotes =
 end }))
 if not GameConfig.UI.LegacyHud then
 	-- v2 hub (owner feedback 2026-11-26): profile chip + PLAY card top right, icon dock bottom
-	matchUi:UseDockLayout({ buttons = { modes.trialButton, modes.partyButton, rank.openButton, challenge.openButton, require(Controllers:WaitForChild("LiveOpsController")).Current.dailyButton, require(Controllers:WaitForChild("LiveOpsController")).Current.inviteButton }, emotes = social.emoteBar })
+	matchUi:UseDockLayout({ buttons = { modes.trialButton, modes.partyButton, rank.openButton, challenge.openButton, require(Controllers:WaitForChild("LiveOpsController")).Current.dailyButton, require(Controllers:WaitForChild("LiveOpsController")).Current.inviteButton, require(Controllers:WaitForChild("LiveOpsController")).Current.codesButton }, emotes = social.emoteBar })
 	modes:SetCardMode(true)
 	raceHud:UseStrip()
 end

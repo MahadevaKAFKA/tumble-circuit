@@ -12,6 +12,7 @@ ok    src/ReplicatedStorage/Shared/EnvironmentProfiles.lua
 ok    src/ReplicatedStorage/Shared/GameConfig.lua
 ok    src/ReplicatedStorage/Shared/HazardSim.lua
 ok    src/ReplicatedStorage/Shared/HazardTiming.lua
+ok    src/ReplicatedStorage/Shared/LiveEvents.lua
 ok    src/ReplicatedStorage/Shared/MapRegistry.lua
 ok    src/ReplicatedStorage/Shared/MarbleLook.lua
 ok    src/ReplicatedStorage/Shared/MarbleMotorController.lua
@@ -20,6 +21,7 @@ ok    src/ReplicatedStorage/Shared/Onboarding.lua
 ok    src/ReplicatedStorage/Shared/PhysicsConfig.lua
 ok    src/ReplicatedStorage/Shared/PlayerDataSchema.lua
 ok    src/ReplicatedStorage/Shared/ProgressionConfig.lua
+ok    src/ReplicatedStorage/Shared/PromoCodes.lua
 ok    src/ReplicatedStorage/Shared/Protocol.lua
 ok    src/ReplicatedStorage/Shared/QuestConfig.lua
 ok    src/ReplicatedStorage/Shared/RaceConfig.lua
@@ -173,8 +175,8 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 314.8 ms
-PRINT	[TumbleCircuit] server ready (A6.0, protocol v19)
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 328.9 ms
+PRINT	[TumbleCircuit] server ready (A6.0, protocol v20)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
 PASS  StarterPlayer/StarterPlayerScripts/ClientBootstrap.client main chunk completes
@@ -976,8 +978,8 @@ info  economy model Active day 1: 470 Coins -> Starter 1 / Skin 0 / Trail 0 / Ap
 info  economy model Active day 7: 5450 Coins -> Starter 21 / Skin 8 / Trail 9 / Apex 4
 info  economy model Active day 30: 20695 Coins -> Starter 82 / Skin 31 / Trail 37 / Apex 15
 info  economy model Casual day 1: 370 Coins -> Starter 1 / Skin 0 / Trail 0 / Apex 0
-info  economy model Casual day 7: 2800 Coins -> Starter 11 / Skin 4 / Trail 5 / Apex 2
-info  economy model Casual day 30: 11620 Coins -> Starter 46 / Skin 17 / Trail 21 / Apex 8
+info  economy model Casual day 7: 2770 Coins -> Starter 11 / Skin 4 / Trail 5 / Apex 2
+info  economy model Casual day 30: 11500 Coins -> Starter 46 / Skin 17 / Trail 20 / Apex 8
 
 -- A5 persistence specs --
 PASS  defaults are deterministic
@@ -1327,7 +1329,8 @@ PASS  only your own win plays the victory rain (Reduced Motion passed through)
 PASS  first claim: day 1, +20 Coins, streak 1
 PASS  a second claim the same day pays nothing
 PASS  the next day continues: day 2, +25
-PASS  missing a day restarts at day 1 (reset flagged), best keeps 2
+PASS  one missed day is forgiven: day 103 after 101 continues at day 3
+PASS  missing two days in a row restarts at day 1 (reset flagged), best keeps 2
 PASS  7 days in a row: 300 Coins, day 7 brings the Seven-Day Spark trail
 PASS  day 8 starts the next week at day 1 without breaking the streak (streak 8)
 PASS  the second day 7 pays Coins only (the trail is already owned)
@@ -1354,7 +1357,7 @@ PASS  Coin packs never get a no-Robux owner preview
 PASS  Coin pack prices are proposals only (PREVIEW data); the products exist off sale and stay unlisted
 PASS  a Coin pack receipt adds 900 bought Coins once (replays are duplicates)
 PASS  Coin packs need the flag, paid offers on AND PolicyService allowing paid random items
-PASS  schema v8
+PASS  schema v8+ (v9 adds used codes)
 PASS  v7 -> v8: bought Coins clamp to the balance, streak kept (best >= streak), unknown / duplicate tips dropped
 PASS  older profiles get an empty streak, 0 bought Coins, no tips seen
 PASS  no tip before the first race
@@ -1362,6 +1365,16 @@ PASS  after the first race: GARAGE first, then the daily streak
 PASS  each tip once, in order: garage, daily, case, invite, challenge, ranked
 PASS  the server records valid ids once and ignores unknown ones
 PASS  the CASE tip appears exactly at the Starter case price
+PASS  codes match without case, spaces or punctuation
+PASS  unknown / empty / expired codes are refused with a reason
+PASS  RELEASE pays 300 earned Coins once; a second try is refused
+PASS  schema v9: used codes survive a reload, normalized and de-duplicated
+PASS  the code list has no duplicates and every code pays something
+PASS  Weekend Rush runs Saturday and Sunday (UTC) and ends Monday 00:00
+PASS  2x season XP during the event, 1x otherwise
+PASS  event countdown text
+PASS  hub chip: 'WEEKEND RUSH · 2x SEASON XP · ENDS IN ...'; nothing on a weekday
+PASS  season XP (not Coins) is multiplied by the event
 PASS  economy model counts login Coins: 300 / week every day, less when the streak breaks
 PASS  day 7 tile: 'DAY 7' / '+100' / '+ TRAIL' (just COINS once owned)
 PASS  header: 'DAY 3 OF 7 · STREAK 10 · BEST 12'; best hidden when it equals the streak
@@ -1369,4 +1382,4 @@ PASS  tips wait 10 s after joining, 75 s between tips, never while racing or wit
 PASS  INVITE uses Roblox's own prompt after CanSendGameInviteAsync, and rewards nothing
 PASS  the loadout's unlock buttons see earned Coins only
 
-1079 passed, 0 failed (+ 0 syntax failures)
+1090 passed, 0 failed (+ 0 syntax failures)

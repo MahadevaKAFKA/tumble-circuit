@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local DailyRewards = require(Shared:WaitForChild("DailyRewards"))
 local Onboarding = require(Shared:WaitForChild("Onboarding"))
+local PromoCodes = require(Shared:WaitForChild("PromoCodes"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local Utility = require(Shared:WaitForChild("Utility"))
 
@@ -116,6 +117,46 @@ function LiveOpsService:MarkHint(player, id)
 	return changed
 end
 
+-- release push 6: promo codes (MORE > CODES). Result: ProgressionNotice { kind = "Code", ok, text }
+function LiveOpsService:RedeemCode(player, text)
+	local ok = self:_writable(player)
+	local reward, reason
+	if ok then
+		self.data:Update(player, function(data)
+			local owned = {}
+			for _, id in ipairs(data.cosmetics.owned) do
+				owned[id] = true
+			end
+			reward, reason = PromoCodes.RedeemOn(data, text, self.clock(), function(id)
+				return owned[id] == true
+			end)
+			if reward and reward.item and Catalog.Get(reward.item) then
+				table.insert(data.cosmetics.owned, reward.item)
+			elseif reward then
+				reward.item = nil
+			end
+		end)
+	else
+		reason = "Your progress isn't loaded yet - try again in a moment"
+	end
+	if reward then
+		self.data:SaveSoon(player)
+		if reward.item and self.cosmetics then
+			self.cosmetics:SendState(player)
+		end
+		if self.telemetry then
+			local profile = self.data:GetProfile(player)
+			self.telemetry:Economy(player, "Source", "Coins", reward.coins, profile and profile.data.coins or 0, "Code:" .. reward.code)
+		end
+	end
+	self.remotes.ProgressionNotice:FireClient(player, {
+		kind = "Code",
+		ok = reward ~= nil,
+		text = reward and string.format("CODE %s  ·  +%d COINS", reward.code, reward.coins) or (reason or "That code didn't work"),
+	})
+	return reward, reason
+end
+
 function LiveOpsService:Start()
 	local remote = self.remotes:FindFirstChild("RequestHintSeen")
 	if remote then
@@ -123,6 +164,15 @@ function LiveOpsService:Start()
 		self.maid:Give(remote.OnServerEvent:Connect(function(player, id)
 			if RoundProtocol.ValidateArgs("RequestHintSeen", id) and limiter:Try(player) then
 				self:MarkHint(player, id)
+			end
+		end))
+	end
+	local codeRemote = self.remotes:FindFirstChild("RequestRedeemCode")
+	if codeRemote then
+		local codeLimiter = Utility.RateLimiter.new(RoundProtocol.Remotes.RequestRedeemCode.MinInterval)
+		self.maid:Give(codeRemote.OnServerEvent:Connect(function(player, text)
+			if RoundProtocol.ValidateArgs("RequestRedeemCode", text) and codeLimiter:Try(player) then
+				self:RedeemCode(player, text)
 			end
 		end))
 	end

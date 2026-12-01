@@ -40,7 +40,7 @@ EconomyModel.Patterns = {
 		},
 	},
 	Casual = {
-		loginRun = 3, -- three days in a row, then misses one (the streak restarts)
+		loginRun = 3, -- three days in a row, then misses two (the streak restarts)
 		dailies = 2,
 		weeklies = 2,
 		milestones = {

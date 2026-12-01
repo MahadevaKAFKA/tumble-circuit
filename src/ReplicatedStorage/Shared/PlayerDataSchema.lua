@@ -39,10 +39,12 @@ local CapsuleOdds = require(script.Parent:WaitForChild("CapsuleOdds"))
 local RankRules = require(script.Parent:WaitForChild("RankRules"))
 local DailyRewards = require(script.Parent:WaitForChild("DailyRewards"))
 local Onboarding = require(script.Parent:WaitForChild("Onboarding"))
+local PromoCodes = require(script.Parent:WaitForChild("PromoCodes"))
 
 local PlayerDataSchema = {}
 
-PlayerDataSchema.Version = 8 -- v8 (2026-12-01 release push): coinsBought, daily streak, hintsSeen
+PlayerDataSchema.Version = 9 -- v9 (2026-12-01 release push 6): codesRedeemed
+-- v8 (2026-12-01 release push): coinsBought, daily streak, hintsSeen
 -- v7 (2026-11-26 ranked/challenges): rank, challenges, mastery
 -- v6 (2026-11-26 economy): capsule.pity per case, quests.milestones
 PlayerDataSchema.LedgerSize = 25 -- last N rewarded race ids kept (bounded, never grows)
@@ -229,6 +231,7 @@ function PlayerDataSchema.Defaults()
 		coinsBought = 0, -- v8: the part of `coins` that came from Coin packs (Wallet.lua)
 		daily = DailyRewards.Default(), -- v8: login streak { lastDay, streak, best }
 		hintsSeen = {}, -- v8: one-time hub tips already shown (Onboarding.lua)
+		codesRedeemed = {}, -- v9: promo codes used (PromoCodes.lua; each once)
 	}
 end
 
@@ -424,6 +427,7 @@ function PlayerDataSchema.Migrate(raw)
 	d.coinsBought = math.min(count(raw.coinsBought), d.coins) -- v8
 	d.daily = DailyRewards.Sanitize(raw.daily) -- v8
 	d.hintsSeen = Onboarding.Sanitize(raw.hintsSeen) -- v8
+	d.codesRedeemed = PromoCodes.Sanitize(raw.codesRedeemed) -- v9
 	d.level = (ProgressionConfig.LevelForXp(d.xp)) -- level is always derived from XP (no double level-ups)
 	return d, version ~= PlayerDataSchema.Version or raw.level ~= d.level, version < PlayerDataSchema.Version and ("migrated v" .. version .. " -> v" .. PlayerDataSchema.Version) or nil
 end

@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local DailyRewards = require(Shared:WaitForChild("DailyRewards"))
 local Onboarding = require(Shared:WaitForChild("Onboarding"))
+local LiveEvents = require(Shared:WaitForChild("LiveEvents"))
 local UIKit = require(script.Parent:WaitForChild("UIKit"))
 local ItemSwatch = require(script.Parent:WaitForChild("ItemSwatch"))
 
@@ -81,6 +82,35 @@ function LiveOps.new(deps)
 	maid:Give(self.inviteButton.Activated:Connect(function()
 		self:Invite()
 	end))
+	-- release push 6: promo codes
+	self.codesButton = UIKit.button(root, { Name = "Codes", Size = UDim2.fromOffset(121, 44), Text = "CODES", Visible = false }, palette.Violet)
+	maid:Give(self.codesButton.Activated:Connect(function()
+		self:OpenCodes()
+	end))
+	local codes = UIKit.panel(root, { Name = "CodesCard", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(440, 210), Visible = false, ZIndex = 20 })
+	self.codesCard = codes
+	UIKit.Title(codes, { Position = UDim2.fromOffset(20, 12), Size = UDim2.fromOffset(300, 30), Text = "CODES" })
+	UIKit.label(codes, { Position = UDim2.fromOffset(20, 44), Size = UDim2.fromOffset(400, 18), Font = Enum.Font.Gotham, TextColor3 = UIKit.Colors.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = "Codes come with updates and milestones. Each works once." })
+	local closeCodes = UIKit.button(codes, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12), Size = UDim2.fromOffset(44, 36), Text = "X" }, palette.White)
+	maid:Give(closeCodes.Activated:Connect(function()
+		UIKit.Show(self.codesCard, false, "Pop", 0.15)
+	end))
+	self.codeBox = UIKit.new("TextBox", { Name = "PromoCodeBox", Position = UDim2.fromOffset(20, 76), Size = UDim2.fromOffset(260, 46), PlaceholderText = "TYPE A CODE", Text = "", ClearTextOnFocus = false, TextSize = 20, TextScaled = false, Font = Enum.Font.GothamBold, TextColor3 = palette.White, PlaceholderColor3 = Color3.fromRGB(150, 160, 180), BackgroundColor3 = Color3.fromRGB(20, 26, 40), BackgroundTransparency = 0.1 }, codes)
+	UIKit.new("UICorner", { CornerRadius = UDim.new(0, 8) }, self.codeBox)
+	self.redeem = UIKit.button(codes, { Name = "Redeem", Position = UDim2.fromOffset(292, 76), Size = UDim2.fromOffset(128, 46), Text = "REDEEM" }, palette.Violet)
+	maid:Give(self.redeem.Activated:Connect(function()
+		self:Redeem()
+	end))
+	maid:Give(self.codeBox.FocusLost:Connect(function(enter)
+		if enter then
+			self:Redeem()
+		end
+	end))
+	self.codeResult = UIKit.label(codes, { Position = UDim2.fromOffset(20, 134), Size = UDim2.fromOffset(400, 54), TextWrapped = true, Font = Enum.Font.GothamBold, TextScaled = false, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, Text = "" })
+
+	-- release push 6: the weekend event chip (hub only; hidden on the grid / in a race)
+	self.eventChip = UIKit.label(root, { Name = "EventChip", Position = UDim2.fromOffset(14, 10), Size = UDim2.fromOffset(270, 30), Font = Enum.Font.GothamBlack, TextScaled = false, TextSize = 14, TextColor3 = palette.Yellow, BackgroundColor3 = UIKit.Colors.Surface, BackgroundTransparency = 0.25, Text = "", Visible = false })
+	UIKit.new("UICorner", { CornerRadius = UDim.new(0, 8) }, self.eventChip)
 
 	-- DAILY card ---------------------------------------------------------------------------
 	local card = UIKit.panel(root, { Name = "DailyCard", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 290), Visible = false, ZIndex = 20 })
@@ -144,6 +174,8 @@ function LiveOps.new(deps)
 	maid:Give(r.ProgressionNotice.OnClientEvent:Connect(function(data)
 		if type(data) == "table" and data.kind == "Daily" and type(data.slot) == "number" then
 			self:OpenDaily(data)
+		elseif type(data) == "table" and data.kind == "Code" then
+			self:_codeResult(data.ok == true, tostring(data.text or ""))
 		end
 	end))
 	maid:Give(r.CosmeticState.OnClientEvent:Connect(function(state)
@@ -169,6 +201,9 @@ function LiveOps.new(deps)
 		self.busy = busy
 		if busy and self.tip.Visible then
 			self.tip.Visible = false
+		end
+		if busy then
+			self.eventChip.Visible = false
 		end
 	end))
 	-- tips are checked every 2 s (cheap: a few table reads)
@@ -226,7 +261,7 @@ function LiveOps:OpenDaily(data)
 		UIKit.setText(self.note, item and ("New trail unlocked: " .. item.Name .. ". Equip it in the GARAGE.") or (data.reset and "Your streak restarted at day 1. Come back tomorrow for day 2." or "Come back tomorrow to keep the streak going."))
 		self.ok.Text = "NICE!"
 	else
-		UIKit.setText(self.note, "A reward every day you join. Missing a day restarts at day 1.")
+		UIKit.setText(self.note, "A reward every day you join. Miss one day and the streak is safe; miss two in a row and it restarts.")
 		UIKit.setText(self.gain, "")
 		self.ok.Text = "CLOSE"
 	end
@@ -284,11 +319,57 @@ function LiveOps:Invite()
 	end
 end
 
+function LiveOps:OpenCodes()
+	UIKit.setText(self.codeResult, "")
+	self.tip.Visible = false
+	UIKit.Show(self.codesCard, true, "Pop", 0.2)
+end
+
+function LiveOps:Redeem()
+	local text = self.codeBox.Text
+	if text == "" then
+		self:_codeResult(false, "Type a code first")
+		return
+	end
+	if self.redeemWait and os.clock() < self.redeemWait then
+		return
+	end
+	self.redeemWait = os.clock() + 2.1
+	UIKit.setText(self.codeResult, "CHECKING...")
+	self.codeResult.TextColor3 = UIKit.Colors.Muted
+	pcall(function()
+		self.remotes.RequestRedeemCode:FireServer(string.sub(text, 1, 30))
+	end)
+end
+
+function LiveOps:_codeResult(ok, text)
+	UIKit.setText(self.codeResult, text)
+	self.codeResult.TextColor3 = ok and palette.Mint or palette.Coral
+	if ok then
+		self.codeBox.Text = ""
+		UIKit.Punch(self.codeResult, 1.2, 0.3)
+	end
+end
+
+-- Pure: the event chip's text ("WEEKEND RUSH · 2x SEASON XP · ENDS IN 1D 4H") or nil
+function LiveOps.EventText(now)
+	local event, endsAt = LiveEvents.Active(now)
+	if not event then
+		return nil
+	end
+	return string.format("%s  ·  %s  ·  %s", event.title, event.text, LiveEvents.EndsIn(endsAt - now))
+end
+
 function LiveOps:_maybeHint()
+	local eventText = LiveOps.EventText(workspace:GetServerTimeNow())
+	self.eventChip.Visible = eventText ~= nil and not self.busy
+	if eventText then
+		UIKit.setText(self.eventChip, eventText)
+	end
 	if not self.profile or self.tip.Visible then
 		return
 	end
-	if not LiveOps.CanHint(os.clock(), self.joinedAt, self.lastHintAt, self.busy, self.card.Visible) then
+	if not LiveOps.CanHint(os.clock(), self.joinedAt, self.lastHintAt, self.busy, self.card.Visible or self.codesCard.Visible) then
 		return
 	end
 	local hint = Onboarding.Next(self.profile, self.seen)

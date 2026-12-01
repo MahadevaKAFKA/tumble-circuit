@@ -135,9 +135,9 @@ function Spec.run(m)
 	check("an Unavailable profile is never saved (real data untouched)", (B:Save(p4, true)) == false and backend.writes == writesBefore and backend.records.u_4.data.coins == 777)
 
 	-- newer schema: read only
-	backend.records.u_5 = { data = { schemaVersion = 9, coins = 5 }, meta = {} }
+	backend.records.u_5 = { data = { schemaVersion = Schema.Version + 1, coins = 5 }, meta = {} }
 	local p5 = B:Load("u_5")
-	check("profile from a newer game version loads ReadOnly and is never written", p5.status == "ReadOnly" and (B:Save(p5, false)) == false and backend.records.u_5.data.schemaVersion == 9)
+	check("profile from a newer game version loads ReadOnly and is never written", p5.status == "ReadOnly" and (B:Save(p5, false)) == false and backend.records.u_5.data.schemaVersion == Schema.Version + 1)
 
 	-- leave + rejoin
 	local okRelease = B:Save(pb, true)
