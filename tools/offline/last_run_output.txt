@@ -1,6 +1,7 @@
 == Syntax (Lua 5.3 parser over Lua-5.1-subset Luau) ==
 ok    PLACEHOLDER_IDS.lua
 ok    src/ReplicatedStorage/Shared/AbilityConfig.lua
+ok    src/ReplicatedStorage/Shared/AdaptiveQuality.lua
 ok    src/ReplicatedStorage/Shared/CapsuleOdds.lua
 ok    src/ReplicatedStorage/Shared/Catalog.lua
 ok    src/ReplicatedStorage/Shared/ChallengeConfig.lua
@@ -175,7 +176,7 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 328.9 ms
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 317.0 ms
 PRINT	[TumbleCircuit] server ready (A6.0, protocol v20)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
@@ -1318,6 +1319,17 @@ PASS  an unknown animation leaves the colour alone
 PASS  overtake pop: 'P5 -> P3' shows '+2 · P3' in mint, losing places shows coral
 PASS  no pop when the place doesn't change or isn't known
 PASS  victory confetti starts across the top of the screen and falls
+PASS  Auto starts at High on every device
+PASS  60 fps keeps High
+PASS  one slow window (a spike) is not enough to drop
+PASS  30 fps for ~6 s drops to Low
+PASS  back to High after ~18 s over 55 fps
+PASS  after 2 downgrades Auto stays Low (no flapping)
+PASS  windows with a loading hitch are ignored
+PASS  Auto graphics no longer means Low on every phone
+PASS  skin animator: animates the tagged shell and scans a marble once per 2 s
+PASS  skin animator: rescans after 2 s (a new look is picked up)
+PASS  skin animator: rescans at once when a cached part was removed
 PASS  the skin animator skips Low graphics and Reduced Motion
 PASS  the skin animator only writes Color / Transparency (never Size, physics, CFrame or attributes)
 PASS  GARAGE and SHOP previews animate skins the same way (and stay still with Reduced Motion)
@@ -1382,4 +1394,4 @@ PASS  tips wait 10 s after joining, 75 s between tips, never while racing or wit
 PASS  INVITE uses Roblox's own prompt after CanSendGameInviteAsync, and rewards nothing
 PASS  the loadout's unlock buttons see earned Coins only
 
-1090 passed, 0 failed (+ 0 syntax failures)
+1101 passed, 0 failed (+ 0 syntax failures)

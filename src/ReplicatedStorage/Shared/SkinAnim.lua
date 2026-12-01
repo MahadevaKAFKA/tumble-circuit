@@ -40,9 +40,12 @@ function SkinAnim.BodyFrame(kind, base, t)
 	return nil
 end
 
--- Animate one marble. container = the ball itself (race: shells are its children) or a Model
--- holding the ball and its shells (previews). Returns true when something was animated.
-function SkinAnim.Step(container, now)
+-- Which parts of a marble animate, cached per marble (weak keys: a destroyed marble drops out).
+-- Rebuilt every RescanSeconds or when a cached part has left the marble (a new look).
+SkinAnim.RescanSeconds = 2
+local cache = setmetatable({}, { __mode = "k" })
+
+local function scan(container, now)
 	local root, kind = nil, nil
 	if container:IsA("BasePart") then
 		root, kind = container, container:GetAttribute("TC_Anim")
@@ -54,24 +57,55 @@ function SkinAnim.Step(container, now)
 			end
 		end
 	end
-	if not kind or not SkinAnim.Kinds[kind] then
-		return false
-	end
-	for _, part in ipairs(container:GetDescendants()) do
-		if part:IsA("BasePart") then
-			local index = part:GetAttribute("TC_Index")
-			local base = index and part:GetAttribute("TC_BaseColor")
-			if typeof(base) == "Color3" then
-				local color, transparency = SkinAnim.Frame(kind, base, now, index)
-				part.Color = color
-				part.Transparency = transparency
+	local parts = {}
+	if kind and SkinAnim.Kinds[kind] then
+		for _, part in ipairs(container:GetDescendants()) do
+			if part:IsA("BasePart") then
+				local index = part:GetAttribute("TC_Index")
+				local base = index and part:GetAttribute("TC_BaseColor")
+				if typeof(base) == "Color3" then
+					parts[#parts + 1] = { part = part, index = index, base = base }
+				end
 			end
 		end
 	end
-	local body = root:GetAttribute("TC_BaseColor")
+	local entry = { root = root, kind = kind, parts = parts, at = now }
+	cache[container] = entry
+	return entry
+end
+
+-- Animate one marble. container = the ball itself (race: shells are its children) or a Model
+-- holding the ball and its shells (previews). Returns true when something was animated.
+function SkinAnim.Step(container, now)
+	local entry = cache[container]
+	local stale = entry == nil or now - entry.at > SkinAnim.RescanSeconds or now < entry.at
+	if not stale and container:IsA("BasePart") and container:GetAttribute("TC_Anim") ~= entry.kind then
+		stale = true -- the look changed
+	end
+	if not stale then
+		for _, p in ipairs(entry.parts) do
+			if p.part.Parent == nil then
+				stale = true
+				break
+			end
+		end
+	end
+	if stale then
+		entry = scan(container, now)
+	end
+	local kind = entry.kind
+	if not kind or not SkinAnim.Kinds[kind] or not entry.root then
+		return false
+	end
+	for _, p in ipairs(entry.parts) do
+		local color, transparency = SkinAnim.Frame(kind, p.base, now, p.index)
+		p.part.Color = color
+		p.part.Transparency = transparency
+	end
+	local body = entry.root:GetAttribute("TC_BaseColor")
 	local tint = typeof(body) == "Color3" and SkinAnim.BodyFrame(kind, body, now)
 	if tint then
-		root.Color = tint
+		entry.root.Color = tint
 	end
 	return true
 end

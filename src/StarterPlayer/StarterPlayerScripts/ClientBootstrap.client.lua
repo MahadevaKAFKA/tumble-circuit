@@ -1042,7 +1042,12 @@ end))
 
 -- Settings -> live effects (applied at once; saved through RequestSettings)
 local function applyGraphics(mode)
-	local low = mode == "Low" or (mode == "Auto" and input.device == InputController.Devices.Touch)
+	-- release push 7: Auto = adaptive (starts High on every device, drops to Low only when the
+	-- measured frame rate says so); the state lives on vfx (no new main-chunk locals)
+	vfx.AQ = vfx.AQ or require(Shared:WaitForChild("AdaptiveQuality"))
+	vfx.adaptive = vfx.adaptive or vfx.AQ.new()
+	vfx.graphicsMode = mode
+	local low = mode == "Low" or (mode == "Auto" and vfx.adaptive.level == "Low")
 	local bloom = Lighting:FindFirstChild("TC_Bloom")
 	if bloom then
 		bloom.Enabled = not low
@@ -1660,6 +1665,9 @@ RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, f
 	end
 	abilities:Update()
 	vfx:Step()
+	if vfx.adaptive and vfx.graphicsMode == "Auto" and vfx.AQ.Step(vfx.adaptive, dt) then
+		applyGraphics("Auto") -- the measured frame rate moved Auto between High and Low
+	end
 	local settled = snapshot and snapshot.raceStartedAt and workspace:GetServerTimeNow() - snapshot.raceStartedAt > 5 -- tips wait until the start is over
 	if currentZone == ZONES.Race and state == S.Racing and me and not me.finished and settled then
 		abilities:ShowHint("ability", "ABILITIES  ·  " .. (input.device == "Gamepad" and "LB / RB" or input.device == "Touch" and "the two round buttons" or "Q / E"))

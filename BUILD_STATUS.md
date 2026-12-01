@@ -18,6 +18,19 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 7: adaptive graphics + skin animator cache (v50, private)
+
+- **Auto graphics was Low on every phone**, which turned off finish bursts, animated skins, contact
+  sparks, boost trails, bloom and the full case-opening reveal on the owner's S25 Ultra (a likely
+  reason the opening animations "were not appearing"). Auto now starts at High on every device
+  and drops to Low only after two 3-second windows under 38 fps (back up after 18 s over 55 fps;
+  at most 2 downgrades per session; windows with a loading hitch are ignored). Low and High in
+  Settings still force a level.
+- Skin animator: animated parts are cached per marble (rescan every 2 s or when a look changes)
+  instead of walking every marble's parts 30 times a second.
+- Checks: 1101 offline. **Implemented, untested** on a device: the frame-rate thresholds are
+  estimates to confirm on the phone.
+
 ## 2026-12-01 — Release push 6: codes, weekend event, kinder streak (v49, private)
 
 - Research (Roblox marble / racing games, launch and retention guides): codes for launches and

@@ -101,6 +101,71 @@ function Spec.run(m)
 	local _, yEarly = HUD.VictoryBit(7, 0.5)
 	check("victory confetti starts across the top of the screen and falls", inside and yLate > yEarly)
 
+	-------------------------------------------------------------------- adaptive Auto graphics
+	local AQ = m.AdaptiveQuality
+	if AQ then
+		local function run(state, fps, seconds)
+			local changed
+			for _ = 1, math.floor(fps * seconds) do
+				changed = AQ.Step(state, 1 / fps) or changed
+			end
+			return changed
+		end
+		local q = AQ.new()
+		check("Auto starts at High on every device", q.level == "High")
+		check("60 fps keeps High", run(q, 60, 12) == nil and q.level == "High")
+		local one = AQ.new()
+		run(one, 30, 3.2)
+		check("one slow window (a spike) is not enough to drop", one.level == "High")
+		check("30 fps for ~6 s drops to Low", run(one, 30, 3.2) == "Low" and one.level == "Low")
+		check("back to High after ~18 s over 55 fps", run(one, 60, 19) == "High" and one.level == "High")
+		run(one, 30, 9.5)
+		check("after 2 downgrades Auto stays Low (no flapping)", one.level == "Low" and run(one, 60, 30) == nil and one.level == "Low")
+		local h = AQ.new()
+		for _ = 1, 4 do
+			h.time, h.frames = 0, 0
+			AQ.Step(h, 0.8) -- a loading hitch inside each window
+			run(h, 20, 2.5)
+		end
+		check("windows with a loading hitch are ignored", h.level == "High")
+	end
+	if m.ReadFile then
+		local bootSrc = m.ReadFile("src/StarterPlayer/StarterPlayerScripts/ClientBootstrap.client.lua")
+		check("Auto graphics no longer means Low on every phone", not bootSrc:find('mode == "Auto" and input%.device == InputController%.Devices%.Touch') and bootSrc:find('mode == "Auto" and vfx%.adaptive%.level == "Low"') ~= nil)
+	end
+
+	-------------------------------------------------------------------- skin animator cache
+	local SA = m.SkinAnim
+	if SA then
+		local scans = 0
+		local function fakePart(attrs)
+			local p = { attrs = attrs or {}, Parent = true, Color = Color3.new(1, 1, 1), Transparency = 0 }
+			function p:IsA(cls)
+				return cls == "BasePart"
+			end
+			function p:GetAttribute(k)
+				return self.attrs[k]
+			end
+			return p
+		end
+		local shell = fakePart({ TC_Index = 1, TC_BaseColor = Color3.fromRGB(200, 50, 50), TC_Anim = "Hue" })
+		local ball = fakePart({ TC_Anim = "Hue", TC_BaseColor = Color3.fromRGB(20, 20, 20) })
+		function ball:GetDescendants()
+			scans = scans + 1
+			return { shell }
+		end
+		local ok1 = SA.Step(ball, 10)
+		local c1 = shell.Color
+		SA.Step(ball, 10.5)
+		SA.Step(ball, 11)
+		check("skin animator: animates the tagged shell and scans a marble once per 2 s", ok1 and scans == 1 and shell.Color ~= c1)
+		SA.Step(ball, 12.5)
+		check("skin animator: rescans after 2 s (a new look is picked up)", scans == 2)
+		shell.Parent = nil
+		SA.Step(ball, 12.6)
+		check("skin animator: rescans at once when a cached part was removed", scans == 3)
+	end
+
 	-------------------------------------------------------------------- source checks
 	local function read(path)
 		return m.ReadFile and m.ReadFile(path) or ""

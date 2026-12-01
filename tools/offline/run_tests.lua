@@ -147,6 +147,8 @@ modules.Wallet = H.module("ReplicatedStorage/Shared/Wallet")
 modules.Onboarding = H.module("ReplicatedStorage/Shared/Onboarding")
 modules.PromoCodes = H.module("ReplicatedStorage/Shared/PromoCodes")
 modules.LiveEvents = H.module("ReplicatedStorage/Shared/LiveEvents")
+modules.AdaptiveQuality = H.module("ReplicatedStorage/Shared/AdaptiveQuality")
+modules.SkinAnim = H.module("ReplicatedStorage/Shared/SkinAnim")
 H.stubServices = { Players = {} }
 modules.LiveOpsService = H.module("ServerScriptService/Services/LiveOpsService")
 H.stubServices = { Players = {}, SocialService = {}, RunService = {}, TweenService = {}, UserInputService = {} }
