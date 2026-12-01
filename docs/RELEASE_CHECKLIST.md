@@ -43,7 +43,7 @@ Nothing goes public and nothing is for sale until you do the steps marked **YOU*
       mode, Ranked excepted, works the same in them.
 - [ ] **Sounds**: Roblox-uploaded Creator Store sounds are set for most cues and a quiet music
       loop (`PLACEHOLDER_IDS.lua` → `Sounds` / `Music`). Listen on your phone and tell me any
-      that don't fit; the rolling loop is still silent.
+      that don't fit (the marble roll uses Roblox's pinball rolling loop).
 
 ## 3. Experience Questionnaire / maturity (YOU)
 - [ ] Answer for what is actually in the game: cartoon marble racing, no violence, no blood, no

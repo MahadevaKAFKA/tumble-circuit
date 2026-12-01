@@ -16,12 +16,12 @@ return {
 		-- experience), picked by name and length; not yet checked by ear in the game.
 		RunStart = "rbxassetid://17208361335", -- Roblox GUI - Notification High
 		Finish = "rbxassetid://12222253", -- victory.wav
-		BumperKick = "rbxassetid://12222140", -- snap.wav
+		BumperKick = "rbxassetid://16480574637", -- Roblox_Pinball_Bumper_Full_01
 		Respawn = "rbxassetid://12222200", -- swoosh.wav
 		Checkpoint = "rbxassetid://12221990", -- electronicpingshort.wav
 		UIClick = "rbxassetid://15675059323", -- Roblox_UI_Bright_Click
 		-- 2026-11-26 speed feel (a looped roll + short distinct cues)
-		-- Roll = "rbxassetid://<id>", -- looped; pitch and volume follow speed (no Roblox-made loop fits yet)
+		Roll = "rbxassetid://16480554368", -- Roblox_Pinball_Rolling_Single_Loop_01 (looped; pitch and volume follow speed)
 		Boost = "rbxassetid://15674975792", -- Roblox_UI_Whoosh_03
 		Shield = "rbxassetid://15675043410", -- Roblox_UI_Tonal_Stinger
 		Land = "rbxassetid://12221944", -- bass.wav
