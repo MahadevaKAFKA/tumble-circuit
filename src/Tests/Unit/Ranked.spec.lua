@@ -134,6 +134,37 @@ function Spec.run(m)
 		local lines = RC.Lines({ enabled = true, optIn = true, tier = "Provisional", placements = 2, placementRaces = 5, minHumans = 4, waitNote = "needs 4 ranked players (1 queued) - Casual races continue", last = { pending = true } })
 		check("rank card: placement progress, the wait note and a pending (never invented) result", lines.title:find("2 / 5", 1, true) and lines.status:find("Casual", 1, true) and lines.last:find("pending", 1, true))
 	end
+	-- release push: divisions, labels, changes, rewards, celebrations, nameplates
+	do
+		local RR = m.RankRules
+		local _, d1 = RR.Division(1051, 5)
+		local _, d3 = RR.Division(1199, 5)
+		local tierE, dE = RR.Division(1600, 5)
+		check("divisions: Gold I at 1051, Gold III at 1199, Elite has none", d1 == 1 and d3 == 3 and tierE == "Elite" and dE == nil)
+		check("labels: GOLD II / PLACEMENT 2/5 / APEX #7", RR.Label(1110, 5) == "GOLD II" and RR.Label(1110, 2) == "PLACEMENT 2/5" and RR.Label(1110, 5, 7) == "APEX #7" and RR.Label(1110, 5, 101) == "GOLD II")
+		check("changes: Placed after placements, Promoted across a division, Demoted back, nil inside one", RR.Change(1000, 4, 1010, 5) == "Placed" and RR.Change(1090, 6, 1110, 7) == "Promoted" and RR.Change(1110, 7, 1090, 8) == "Demoted" and RR.Change(1101, 7, 1105, 8) == nil)
+		local up = RR.RewardsUpTo("Gold")
+		check("rewards: reaching Gold earns Bronze, Silver and Gold bursts (real catalog items)", #up == 3 and up[3] == "burst_rank_gold" and m.Catalog.Get(up[1]) ~= nil and m.Catalog.Get("burst_rank_elite").Exclusive == "Ranked")
+		local r = RR.Default()
+		for i = 1, 5 do
+			RR.Apply(r, "m" .. i, 30, 1, 4)
+		end
+		check("season peak is tracked once placed (and reset with the season)", r.peak == 1150 and RR.Sanitize({ peak = 1234.4 }).peak == 1234)
+		local RC = m.RankPure
+		if RC and RC.Celebration then
+			local c1 = RC.Celebration({ change = "Promoted", to = "GOLD I", from = "SILVER III", reward = "burst_rank_gold" })
+			local c2 = RC.Celebration({ change = "Demoted", to = "SILVER III" })
+			check("celebration: PROMOTED · GOLD I + the unlocked burst; demotion is a quiet note; plain results none", c1.headline == "PROMOTED  ·  GOLD I" and c1.sub == "Unlocked: Gold Detonation" and c2.tone == "Coral" and RC.Celebration({ delta = 5 }) == nil)
+			local s1 = RC.CelePose(0.25, false)
+			local s2 = RC.CelePose(1, false)
+			check("celebration pop: overshoot then settle; reduced motion = still", s1 > 1.2 and s2 == 1 and RC.CelePose(0.1, true) == 1)
+		end
+		local NP = m.NameplatePure
+		if NP and NP.PlateText then
+			local t = NP.PlateText("Mia<3", { label = "GOLD II", tier = "Gold" })
+			check("nameplate: rank in the tier colour before the name, name escaped for rich text", t == '<font color="#FFC83C">GOLD II</font>  Mia&lt;3' and NP.PlateText("Sam", nil) == "Sam", t)
+		end
+	end
 	return results
 end
 

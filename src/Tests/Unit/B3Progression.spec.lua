@@ -42,7 +42,7 @@ function Spec.run(m)
 			exclusives = exclusives + 1
 		end
 	end
-	check("exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium, nothing else", exclusives == 15 and C.Items.trail_foundry_exhaust.Exclusive == "Mastery" and C.Items.launch_spring.Exclusive == "Shop" and C.Items.launch_afterimage.Exclusive == "Shop" and C.Items.reactor_glass.Exclusive == "Shop" and C.Items.trail_afterburn.Exclusive == "Shop" and C.Items.plate_gridline.Exclusive == "Shop" and C.Items.podium_victory_pulse.Exclusive == "Shop" and C.Items.plate_standard.Exclusive == "Starter", exclusives)
+	check("exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium + 6 Ranked tier bursts, nothing else", exclusives == 21 and C.Items.burst_rank_elite.Exclusive == "Ranked" and C.Items.trail_foundry_exhaust.Exclusive == "Mastery" and C.Items.launch_spring.Exclusive == "Shop" and C.Items.launch_afterimage.Exclusive == "Shop" and C.Items.reactor_glass.Exclusive == "Shop" and C.Items.trail_afterburn.Exclusive == "Shop" and C.Items.plate_gridline.Exclusive == "Shop" and C.Items.podium_victory_pulse.Exclusive == "Shop" and C.Items.plate_standard.Exclusive == "Starter", exclusives)
 	local idsOk = true
 	for id, item in pairs(C.Items) do
 		if not string.match(id, "^[a-z0-9_]+$") or item.Id ~= id or #id > 40 then

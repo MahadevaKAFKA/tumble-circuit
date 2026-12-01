@@ -165,7 +165,7 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 343.3 ms
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 433.5 ms
 PRINT	[TumbleCircuit] server ready (A6.0, protocol v18)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
@@ -544,7 +544,7 @@ PASS  Bounce Burst: one bounded upward bounce on the next hit, only once
 -- B3 progression specs --
 PASS  35 marbles: 12 Common / 10 Rare / 7 Epic / 4 Legendary / 2 Mythic
 PASS  12 trails, 8 finish bursts, 8 emotes
-PASS  exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium, nothing else
+PASS  exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium + 6 Ranked tier bursts, nothing else
 PASS  ids are stable lowercase slugs (not display names), <= 40 chars
 PASS  starters and defaults exist (Cobalt, Dust, Confetti, 3 emotes)
 PASS  level rewards every 5 levels (5..50), all real items
@@ -1167,6 +1167,14 @@ PASS  season rollover: halfway back to the start rating, placements restart
 PASS  sanitize drops garbage (infinite rating, negative counts, bad ids)
 PASS  a round is ranked only with 4+ humans who ALL opted in; otherwise Casual with an honest note
 PASS  rank card: placement progress, the wait note and a pending (never invented) result
+PASS  divisions: Gold I at 1051, Gold III at 1199, Elite has none
+PASS  labels: GOLD II / PLACEMENT 2/5 / APEX #7
+PASS  changes: Placed after placements, Promoted across a division, Demoted back, nil inside one
+PASS  rewards: reaching Gold earns Bronze, Silver and Gold bursts (real catalog items)
+PASS  season peak is tracked once placed (and reset with the season)
+PASS  celebration: PROMOTED · GOLD I + the unlocked burst; demotion is a quiet note; plain results none
+PASS  celebration pop: overshoot then settle; reduced motion = still
+PASS  nameplate: rank in the tier colour before the name, name escaped for rich text
 info  200 simulated 6-player races: ratings 1404 (best) ... 606 (weakest)
 
 -- Challenge specs (Drop Shaft loop, mastery, ghosts) --
@@ -1286,4 +1294,4 @@ PASS  results heading: 'RED TEAM WINS · 14 - 10' / 'KNOCKOUT RESULTS'
 PASS  nameplates take team colours only in a team race
 PASS  phase strip: 'KNOCKOUT · ' before the phase; Classic adds nothing
 
-1008 passed, 0 failed (+ 0 syntax failures)
+1016 passed, 0 failed (+ 0 syntax failures)

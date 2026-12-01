@@ -18,6 +18,25 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 2: rank system (v44, private)
+
+- **Divisions I-III** inside Bronze / Silver / Gold / Platinum / Diamond; Elite on top; **APEX #n**
+  for the season's global top 100 (OrderedDataStore `TCRank_S1`, live servers; cached 60 s).
+- **Emblems** drawn per tier (diamond shield in the tier colour, division pips, rings from
+  Platinum up, rays for Elite / Apex) on the Ranked card, in the reward strip and in the
+  celebration.
+- **After a ranked race:** "PLACED · GOLD I" / "PROMOTED · GOLD II" celebration (emblem pop +
+  rays + the reward unlocked; Reduced Motion keeps it still) or a quiet "DOWN TO SILVER III".
+- **Season rewards (earned only):** reaching a tier grants its finish burst and every lower one
+  — Bronze ... Elite Detonation (rings, a light flash, and a beam of light from Diamond up).
+  Tiers reached before this build are granted on join.
+- **Season peak**, the Apex top 10 on the card, and your rank on your nameplate for everyone
+  ("GOLD II" in the tier colour before your name, placed players only).
+
+**Verified here:** 1016 offline checks (+8: divisions, labels, change detection, rewards,
+peak, celebration text and pose, nameplate rich text). **Not verified:** DataStore board, the
+look of emblems and blasts on the phone.
+
 ## 2026-12-01 — Release push 1: game modes (v43, private)
 
 Owner: "research everything ... and implement them ... full, ready to be released build".

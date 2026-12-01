@@ -170,6 +170,14 @@ add("Plate", "plate_gridline", "Gridline", "Rare", { Accent = "Checkered", Exclu
 add("Podium", "podium_standard", "No podium effect", "Common", { Effect = "None", Exclusive = "Starter" })
 add("Podium", "podium_victory_pulse", "Victory Pulse", "Epic", { Effect = "GoldRing", Exclusive = "Shop" })
 
+-- release push: Ranked season rewards - one finish burst per tier, earned by reaching it
+add("Burst", "burst_rank_bronze", "Bronze Detonation", "Rare", { Exclusive = "Ranked" })
+add("Burst", "burst_rank_silver", "Silver Detonation", "Rare", { Exclusive = "Ranked" })
+add("Burst", "burst_rank_gold", "Gold Detonation", "Epic", { Exclusive = "Ranked" })
+add("Burst", "burst_rank_platinum", "Platinum Detonation", "Epic", { Exclusive = "Ranked" })
+add("Burst", "burst_rank_diamond", "Diamond Detonation", "Legendary", { Exclusive = "Ranked" })
+add("Burst", "burst_rank_elite", "Elite Detonation", "Mythic", { Exclusive = "Ranked" })
+
 -- D: Founder's Style Pack exclusives (a permanent Game Pass). Never in capsules, the Shard
 -- Shop, level rewards or the season; visual only like everything else.
 add("Trail", "trail_founder_gold", "Founder Gold", "Legendary", { Colors = { rgb(255, 230, 150), rgb(255, 170, 40) }, Profile = "Twin", Exclusive = "Founder" })
@@ -219,6 +227,8 @@ function Catalog.HowToEarn(id)
 		return "Direct purchase in SHOP (optional; not on sale yet)"
 	elseif item and item.Exclusive == "Starter" then
 		return "Owned by everyone"
+	elseif item and item.Exclusive == "Ranked" then
+		return "Reach " .. string.gsub(item.Name, " Detonation", "") .. " in Ranked (Season 1)"
 	elseif item and item.Exclusive then
 		return "Season 1 premium lane (optional, in SHOP when on sale)"
 	end

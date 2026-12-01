@@ -174,6 +174,13 @@ VFXController.Bursts = {
 	burst_lightning = { colors = { palette.Yellow, palette.Violet }, count = 14, up = 32, out = 3, thin = true },
 	burst_s1_launch = { colors = { palette.Cyan, palette.Yellow }, count = 24, up = 26, out = 8, thin = true }, -- D: Season 1 premium lane
 	burst_supernova = { colors = { palette.Cyan, palette.Coral, palette.Yellow, palette.Violet, palette.Mint, palette.White }, count = 32, up = 24, out = 12, ball = true },
+	-- release push: Ranked season rewards (earned by reaching the tier); bigger tiers, bigger blasts
+	burst_rank_bronze = { colors = { Color3.fromRGB(214, 138, 74), palette.White }, count = 20, up = 22, out = 8, ring = 1 },
+	burst_rank_silver = { colors = { Color3.fromRGB(200, 210, 226), palette.White }, count = 22, up = 24, out = 9, ring = 1 },
+	burst_rank_gold = { colors = { Color3.fromRGB(255, 200, 60), palette.White }, count = 26, up = 26, out = 10, ring = 2, ball = true },
+	burst_rank_platinum = { colors = { Color3.fromRGB(90, 226, 214), palette.White }, count = 28, up = 28, out = 11, ring = 2, thin = true },
+	burst_rank_diamond = { colors = { Color3.fromRGB(120, 170, 255), palette.White, palette.Cyan }, count = 32, up = 30, out = 12, ring = 3, ball = true, pillar = true },
+	burst_rank_elite = { colors = { Color3.fromRGB(255, 96, 206), palette.Yellow, palette.White }, count = 36, up = 32, out = 13, ring = 3, ball = true, pillar = true },
 }
 
 function VFXController:Confetti(position, burstId)
@@ -191,6 +198,27 @@ function VFXController:Confetti(position, burstId)
 		local velocity = Vector3.new(math.cos(angle) * (style.out + (i % 4)), style.up + (i % 5) * 2, math.sin(angle) * (style.out + (i % 3)))
 		bit.CFrame = CFrame.new(position)
 		self:_add({ startedAt = t, endsAt = t + 1.6, part = bit, cleanup = { bit }, confetti = { origin = position, velocity = velocity, spin = i } })
+	end
+	-- release push: bigger blasts - expanding shockwave rings, a light flash, a beam of light
+	for r = 1, style.ring or 0 do
+		local ring = effectPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2, 2), Color = colors[(r - 1) % #colors + 1], Transparency = 0.3 })
+		ring.CFrame = CFrame.new(position + Vector3.new(0, 0.4 + r * 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		self:_add({ startedAt = t + (r - 1) * 0.12, endsAt = t + 0.9 + (r - 1) * 0.12, part = ring, cleanup = { ring }, grow = 18 + r * 10 })
+	end
+	if style.ring then
+		local flash = effectPart({ Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1 })
+		flash.CFrame = CFrame.new(position + Vector3.new(0, 3, 0))
+		local light = Instance.new("PointLight")
+		light.Color = colors[1]
+		light.Range = 28
+		light.Brightness = 6
+		light.Parent = flash
+		self:_add({ startedAt = t, endsAt = t + 0.7, part = flash, cleanup = { flash }, light = light })
+	end
+	if style.pillar then
+		local beam = effectPart({ Size = Vector3.new(1.4, 1, 1.4), Color = colors[1], Transparency = 0.2 })
+		beam.CFrame = CFrame.new(position)
+		self:_add({ startedAt = t, endsAt = t + 1.4, part = beam, cleanup = { beam }, pillar = { origin = position, height = 46 } })
 	end
 end
 
@@ -254,6 +282,13 @@ function VFXController:Step()
 				local d = 2 + (e.grow - 2) * progress
 				e.part.Size = Vector3.new(0.3, d, d)
 				e.part.Transparency = 0.3 + 0.7 * progress
+			elseif e.light then
+				e.light.Brightness = 6 * (1 - progress) -- release push: the blast's flash
+			elseif e.pillar and e.part then
+				local h = e.pillar.height * math.min(1, progress * 3)
+				e.part.Size = Vector3.new(1.4 * (1 - progress * 0.6), math.max(1, h), 1.4 * (1 - progress * 0.6))
+				e.part.CFrame = CFrame.new(e.pillar.origin + Vector3.new(0, h / 2, 0))
+				e.part.Transparency = 0.2 + 0.8 * progress
 			elseif ball and e.part then
 				local base = CFrame.new(ball.Position)
 				if e.orbit then

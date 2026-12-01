@@ -1083,6 +1083,7 @@ local function applySettings(s)
 	abilities:SetReducedMotion(s.reducedMotion == true)
 	results:SetReducedMotion(s.reducedMotion == true)
 	lab:SetReducedMotion(s.reducedMotion == true) -- C: instant capsule reveal
+	rank:SetReducedMotion(s.reducedMotion == true) -- release push: rank celebration stays still
 	UIKit.SetReducedMotion(s.reducedMotion == true) -- menu / HUD entrances and punches
 	raceIntro:SetReducedMotion(s.reducedMotion == true) -- the launch intro goes straight to the grid
 	raceIntro:SetSkip(s.introSkip == true)

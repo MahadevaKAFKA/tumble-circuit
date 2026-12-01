@@ -10,6 +10,8 @@
 	Pure decision (Decide) + a thin Roblox adapter (Step). Bots are named in the standings.
 ]]
 
+local RankRules = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RankRules"))
+
 local Nameplates = {}
 Nameplates.__index = Nameplates
 
@@ -80,6 +82,29 @@ function Nameplates.TeamColors(snap, marbleName, teams)
 	return out
 end
 
+-- the rank label + tier a marble's player shows (Player attributes set by the server)
+function Nameplates.RankFor(marbleName)
+	local userId = tonumber(string.match(marbleName or "", "(%-?%d+)$"))
+	local player = userId and userId > 0 and game:GetService("Players"):GetPlayerByUserId(userId) or nil
+	if not player then
+		return nil
+	end
+	local label, tier = player:GetAttribute("TC_RankLabel"), player:GetAttribute("TC_RankTier")
+	return type(label) == "string" and { label = label, tier = tier } or nil
+end
+
+-- Pure: the nameplate text (RichText): '<font color="#FFC83C">GOLD II</font>  Name'
+function Nameplates.PlateText(base, rank)
+	if not rank then
+		return base
+	end
+	local tier = RankRules.TierByName[rank.tier or ""]
+	local c = tier and tier.Color or Color3.new(1, 1, 1)
+	local hex = string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+	local escaped = string.gsub(string.gsub(string.gsub(base, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+	return string.format('<font color="%s">%s</font>  %s', hex, rank.label, escaped)
+end
+
 function Nameplates:Step(dt, folder, ownBall, hideAll, teamColors)
 	self.timer = self.timer + dt
 	if self.timer < 0.15 or not folder then
@@ -113,6 +138,17 @@ function Nameplates:Step(dt, folder, ownBall, hideAll, teamColors)
 			local color = teamColors and teamColors[id] or Color3.new(1, 1, 1)
 			if label.TextColor3 ~= color then
 				label.TextColor3 = color
+			end
+			-- release push: a placed ranked player's rank in their tier colour before the name
+			local base = label:GetAttribute("TC_Base")
+			if base == nil then
+				base = label.Text
+				label:SetAttribute("TC_Base", base)
+			end
+			local text = Nameplates.PlateText(base, Nameplates.RankFor(id))
+			if label.Text ~= text then
+				label.RichText = true
+				label.Text = text
 			end
 		end
 	end
