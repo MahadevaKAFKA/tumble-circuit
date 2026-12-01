@@ -41,11 +41,17 @@ function CheckpointService:Targets()
 	if not layout.Loop or not self.laps or self.laps == layout.Laps then
 		return layout.Targets or {}, layout
 	end
-	if self._targetsFor ~= layout then
+	if self._targetsFor ~= layout or self._targetsLaps ~= self.laps then
 		self._targetsFor = layout
+		self._targetsLaps = self.laps
 		self._targets = TrackDefinitions.Targets(layout, self.laps)
 	end
 	return self._targets, layout
+end
+
+-- release push: a round's lap count (Sprint = 1); nil = the layout's own count
+function CheckpointService:SetLaps(laps)
+	self.laps = laps
 end
 
 -- starts: { [player] = startS } (the racer's grid slot progress)

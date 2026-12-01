@@ -21,6 +21,7 @@ ok    src/ReplicatedStorage/Shared/ProgressionConfig.lua
 ok    src/ReplicatedStorage/Shared/Protocol.lua
 ok    src/ReplicatedStorage/Shared/QuestConfig.lua
 ok    src/ReplicatedStorage/Shared/RaceConfig.lua
+ok    src/ReplicatedStorage/Shared/RaceModes.lua
 ok    src/ReplicatedStorage/Shared/RankRules.lua
 ok    src/ReplicatedStorage/Shared/RoundProtocol.lua
 ok    src/ReplicatedStorage/Shared/RouteTracker.lua
@@ -138,6 +139,7 @@ ok    src/Tests/Unit/HubLifecycle.spec.lua
 ok    src/Tests/Unit/MapRegistry.spec.lua
 ok    src/Tests/Unit/MapSelection.spec.lua
 ok    src/Tests/Unit/MicroSkill.spec.lua
+ok    src/Tests/Unit/Modes.spec.lua
 ok    src/Tests/Unit/Motion.spec.lua
 ok    src/Tests/Unit/Persistence.spec.lua
 ok    src/Tests/Unit/ProtocolKeys.spec.lua
@@ -163,8 +165,8 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 315.5 ms
-PRINT	[TumbleCircuit] server ready (A6.0, protocol v17)
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 343.3 ms
+PRINT	[TumbleCircuit] server ready (A6.0, protocol v18)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
 PASS  StarterPlayer/StarterPlayerScripts/ClientBootstrap.client main chunk completes
@@ -815,7 +817,7 @@ info  Foundry dressing: 675 local parts (206 detail, hidden on Low)
 -- Protocol key specs --
 PASS  every Protocol attribute / reason / zone key used in code exists
 PASS  no Protocol table is defined twice (a second one silently replaces the first)
-info  142 protocol key uses scanned
+info  145 protocol key uses scanned
 
 -- UI overhaul specs --
 PASS  display preferences exist with the handoff defaults (100%, 95%, Standard, Follow map, ...)
@@ -1260,4 +1262,28 @@ PASS  button text: BUY · price / EQUIP / EQUIPPED / PREVIEW BUY / PRICE UNAVAIL
 PASS  price line: PREVIEW · proposed 79 while off; the live (regional) price once on sale
 PASS  trail preview: FAST draws a longer trail than SLOW
 
-986 passed, 0 failed (+ 0 syntax failures)
+-- Mode specs (Classic / Sprint / Knockout / Team Race) --
+PASS  the rotation plays all four modes
+PASS  Ranked rounds are always Classic
+PASS  too few racers fall back to Classic (Knockout needs 3, Teams 4)
+PASS  Sprint = one lap on a 3-lap circuit; Classic keeps the map's laps
+PASS  knockout cuts: 8 -> 5 -> 2, 16 -> 11 -> 5, 4 -> 3 -> 2, 3 -> 2 -> 2 (a final of at least 2)
+PASS  every field size 3..16: never below 2 left, never grows
+PASS  a Knockout round on a 3-lap circuit: 2 cut lines, 8 alive
+PASS  no cut until the line's survivors are through
+PASS  the 5th crossing closes line 1: R6, R7, R8 are out (bots too), 5 left
+PASS  a knocked-out racer can't cross back in
+PASS  line 2 closes after 2 crossings: R3, R4, R5 out, a final of 2
+PASS  standings: winner, finalist, line-2 cuts (best first), then line-1 cuts
+PASS  a Team round alternates Red / Blue by grid slot
+PASS  a Sprint round sets the judge to 1 lap
+PASS  the simulated mode rounds ran
+PASS  team points 10 / 8 / 6: Red 14 beats Blue 10
+PASS  a points tie goes to the team with the best single finish
+PASS  story line for a knockout: 'Knocked out at lap line 1 (P6)'
+PASS  HUD chip: 'KNOCKOUT · 5 LEFT', team score with your team; Classic shows nothing
+PASS  results heading: 'RED TEAM WINS · 14 - 10' / 'KNOCKOUT RESULTS'
+PASS  nameplates take team colours only in a team race
+PASS  phase strip: 'KNOCKOUT · ' before the phase; Classic adds nothing
+
+1008 passed, 0 failed (+ 0 syntax failures)

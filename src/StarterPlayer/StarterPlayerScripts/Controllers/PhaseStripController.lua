@@ -31,6 +31,20 @@ local function worldName(id)
 	return def and string.upper(def.DisplayName) or nil
 end
 
+local okModes, RaceModes = pcall(function()
+	return require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RaceModes"))
+end)
+
+-- release push: "KNOCKOUT" / "SPRINT" / "TEAM RACE" in front of the phase (Classic says nothing)
+local function modeTag(id)
+	local mode = okModes and RaceModes.Modes[id or ""]
+	if not mode or mode.Id == "Classic" then
+		return ""
+	end
+	return mode.Label .. "  ·  "
+end
+Phase.ModeTag = modeTag
+
 local function clock(seconds)
 	return (Utility.formatTime(math.max(0, seconds or 0)):gsub("%.%d+$", ""))
 end
@@ -48,18 +62,18 @@ function Phase.Text(snap, ctx)
 		-- no countdown while nobody is queued (owner screenshot 2026-11-26 showed "NEXT RACE 0")
 		local waiting = (snap.queuedCount or 0) == 0 or not left or left <= 0.5
 		local timer = waiting and string.format("WAITING %d/%d", snap.queuedCount or 0, snap.raceCapacity or 16) or ("STARTS IN " .. clock(left))
-		return { map = worldName(snap.nextWorldId) or "NEXT RACE", phase = phase, timer = timer, live = false }
+		return { map = worldName(snap.nextWorldId) or "NEXT RACE", phase = modeTag(snap.nextMode) .. phase, timer = timer, live = false }
 	elseif snap.state == S.Preparing or snap.state == S.Countdown then
 		if ctx.racing then
 			return nil -- racers get the course name + the big 3-2-1 from the race HUD (no duplicate)
 		end
-		return { map = worldName(snap.worldId) or "RACE", phase = snap.state == S.Preparing and "ON THE GRID" or "STARTING", timer = "", live = true }
+		return { map = worldName(snap.worldId) or "RACE", phase = modeTag(snap.raceMode) .. (snap.state == S.Preparing and "ON THE GRID" or "STARTING"), timer = "", live = true }
 	elseif snap.state == S.Racing then
 		if ctx.racing then
 			return nil -- the race strip shows your place, time and checkpoints
 		end
 		local elapsed = snap.raceStartedAt and (now - snap.raceStartedAt) or 0
-		return { map = worldName(snap.worldId) or "RACE", phase = "RACE LIVE", timer = clock(elapsed), live = true }
+		return { map = worldName(snap.worldId) or "RACE", phase = modeTag(snap.raceMode) .. "RACE LIVE", timer = clock(elapsed), live = true }
 	elseif snap.state == S.Results or snap.state == S.Cleanup then
 		return { map = "RESULTS", phase = worldName(snap.worldId) or "", timer = "NEXT RACE SOON", live = false }
 	end

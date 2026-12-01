@@ -71,7 +71,8 @@
 
 local RoundProtocol = {}
 
-RoundProtocol.Version = 17 -- v17 (2026-11-27 shop brief): RequestShopPurchase(sku), RequestShopPreviewReset
+RoundProtocol.Version = 18 -- v18 (2026-12-01 release push): ModeEvent (knockout cuts), snapshot raceMode / nextMode / teams
+-- v17 (2026-11-27 shop brief): RequestShopPurchase(sku), RequestShopPreviewReset
 -- v16 (2026-11-26 ranked/challenges): RequestRankedOptIn/RankState, RequestChallenge/ChallengeState
 -- v15: v15 (2026-11-26 economy): Milestone quest claims, RequestOpenCapsule + price seen (v14: RequestCapsuleSeen)
 RoundProtocol.FolderName = "TumbleRemotes"
@@ -83,6 +84,7 @@ RoundProtocol.Remotes = {
 	RoundSnapshot = { Direction = "ServerToClient" },
 	CheckpointFeedback = { Direction = "ServerToClient" },
 	FinishNotice = { Direction = "ServerToClient" },
+	ModeEvent = { Direction = "ServerToClient" }, -- v18: { kind = "Knockout", line, lines, survivors, out }
 	-- A3
 	RequestAbility = { Direction = "ClientToServer", Args = { { type = "number", oneOf = { 1, 2 } } }, MinInterval = 0.15 },
 	RequestTrick = { Direction = "ClientToServer", Args = {}, MinInterval = 0.1 },

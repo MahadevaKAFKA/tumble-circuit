@@ -57,6 +57,7 @@ local modules = {
 	QuestService = H.module("ServerScriptService/Services/QuestService"),
 	RoundProtocol = H.module("ReplicatedStorage/Shared/RoundProtocol"),
 	RaceRules = H.module("ServerScriptService/Services/RaceRules"),
+	RaceModes = H.module("ReplicatedStorage/Shared/RaceModes"),
 	CheckpointService = H.module("ServerScriptService/Services/CheckpointService"),
 	AbilityConfig = H.module("ReplicatedStorage/Shared/AbilityConfig"),
 	SkillRules = H.module("ServerScriptService/Services/SkillRules"),
@@ -135,6 +136,9 @@ modules.ChallengeService = H.module("ServerScriptService/Services/ChallengeServi
 H.stubServices = { Players = {}, RunService = {}, TweenService = {}, UserInputService = {} }
 modules.ChallengePure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/ChallengeController")
 modules.RaceHUDPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/RaceHUDController")
+H.stubServices = { Players = {}, RunService = {} }
+modules.RoundServicePure = H.module("ServerScriptService/Services/RoundService")
+H.stubServices = {}
 modules.AbilityPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/AbilityController")
 H.stubServices = {}
 
@@ -331,6 +335,7 @@ local suites = {
 	{ "Ranked test specs", root .. "/src/Tests/Unit/Ranked.spec.lua" },
 	{ "Challenge specs (Drop Shaft loop, mastery, ghosts)", root .. "/src/Tests/Unit/Challenges.spec.lua" },
 	{ "Shop specs (launch catalog, bundles, checkout, preview, verification)", root .. "/src/Tests/Unit/Shop.spec.lua" },
+	{ "Mode specs (Classic / Sprint / Knockout / Team Race)", root .. "/src/Tests/Unit/Modes.spec.lua" },
 }
 local passed, failed = 0, 0
 -- Boot smoke (2026-11-26): both bootstrap main chunks run end to end against proxy Roblox APIs

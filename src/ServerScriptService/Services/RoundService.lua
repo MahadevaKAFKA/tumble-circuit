@@ -32,6 +32,7 @@ local RaceConfig = require(Shared:WaitForChild("RaceConfig"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local Utility = require(Shared:WaitForChild("Utility"))
 local RaceRules = require(script.Parent:WaitForChild("RaceRules"))
+local RaceModes = require(Shared:WaitForChild("RaceModes")) -- release push: Classic / Sprint / Knockout / Teams
 local RaceStats = require(script.Parent:WaitForChild("RaceStats"))
 local MapVoteRules = require(script.Parent:WaitForChild("MapVoteRules"))
 local BallotRules = require(script.Parent:WaitForChild("BallotRules"))
@@ -419,6 +420,7 @@ function RoundService:_enterPreparing()
 			self.racerByPlayer[bot] = racer
 		end
 	end
+	self:_chooseMode()
 	if self.hazards then
 		self.hazards:SetRound(self.roundId, workspace:GetServerTimeNow() + T.PreparingSeconds + T.CountdownSeconds)
 	end
@@ -431,6 +433,92 @@ function RoundService:_enterPreparing()
 		end
 	end
 	self:_setTimer(T.PreparingSeconds)
+end
+
+-- release push: this round's mode (rotation; Ranked = Classic; too few racers or a map with
+-- no laps = Classic), its lap count, the knockout lines and the teams
+function RoundService:_chooseMode()
+	local layout = self.track:GetLayout(ZONES.Race)
+	local mode = RaceModes.ForRound(self.roundId, self.rankedRound, #self.racers)
+	if not layout.Loop and (mode == "Sprint" or mode == "Knockout") then
+		mode = "Classic"
+	end
+	self.raceLaps = layout.Loop and RaceModes.Laps(mode, layout.Laps) or 1
+	if mode == "Knockout" and self.raceLaps < 2 then
+		mode = "Classic"
+	end
+	self.mode = mode
+	if self.checkpoints.SetLaps then
+		self.checkpoints:SetLaps((layout.Loop and self.raceLaps ~= layout.Laps) and self.raceLaps or nil)
+	end
+	self.knockout = mode == "Knockout" and { lines = self.raceLaps - 1, alive = #self.racers, gates = {} } or nil
+	for _, racer in ipairs(self.racers) do
+		racer.team = mode == "Teams" and RaceModes.TeamForSlot(racer.slot) or nil
+	end
+end
+
+-- release push (Knockout): a racer crossed lap line `line`. Once that line's survivors are
+-- through, everyone still racing who hasn't crossed it is out (placed by how far they got).
+function RoundService:_knockoutCross(racer, line)
+	local ko = self.knockout
+	if not ko or racer.eliminated or line < 1 or line > ko.lines then
+		return
+	end
+	local gate = ko.gates[line]
+	if not gate then
+		gate = { crossed = {}, count = 0, survivors = RaceModes.KnockoutSurvivors(ko.alive, line, ko.lines) }
+		ko.gates[line] = gate
+	end
+	if gate.done or gate.crossed[racer] then
+		return
+	end
+	gate.crossed[racer] = true
+	gate.count = gate.count + 1
+	self:_knockoutClose(line)
+end
+
+function RoundService:_knockoutClose(line)
+	local ko = self.knockout
+	local gate = ko and ko.gates[line]
+	if not gate or gate.done or gate.count < gate.survivors then
+		return
+	end
+	gate.done = true
+	local standings = self.progress:Standings(self.racers)
+	local order = {}
+	for i, entry in ipairs(standings) do
+		order[entry.userId] = i
+	end
+	local out = {}
+	for _, r in ipairs(self.racers) do
+		if not r.eliminated and not r.finished and not gate.crossed[r] then
+			out[#out + 1] = r
+		end
+	end
+	table.sort(out, function(a, b)
+		return (order[a.userId] or 99) < (order[b.userId] or 99)
+	end)
+	local names = {}
+	for i, r in ipairs(out) do
+		r.eliminated = line
+		r.knockoutOrder = i
+		ko.alive = ko.alive - 1
+		names[#names + 1] = { userId = r.userId, name = r.name, isBot = r.isBot == true }
+		local delay = 0.4
+		if r.isBot then
+			if self.bots and self.bots.ScheduleRespawn then
+				self.bots:ScheduleRespawn(r.player, REASONS.Finished, delay)
+			end
+		elseif r.player and r.player.Parent then
+			self.marbles:ScheduleRespawn(r.player, REASONS.Finished, delay) -- to the finisher deck: spectate
+		end
+	end
+	local remote = self.remotes:FindFirstChild("ModeEvent")
+	if remote and #names > 0 then
+		remote:FireAllClients({ roundId = self.roundId, kind = "Knockout", line = line, lines = ko.lines, survivors = ko.alive, out = names })
+	end
+	self:_maybeBroadcastStandings(true)
+	self:_checkRaceComplete()
 end
 
 function RoundService:_enterCountdown()
@@ -469,7 +557,12 @@ end
 
 function RoundService:_raceSeconds()
 	local def = self.track:GetLayout(ZONES.Race).Definition
-	return def.MaxRaceSeconds or T.MaxRaceSeconds
+	local seconds = def.MaxRaceSeconds or T.MaxRaceSeconds
+	local mode = RaceModes.Modes[self.mode or "Classic"]
+	if mode and mode.ClockScale then
+		seconds = math.max(90, math.floor(seconds * mode.ClockScale)) -- Sprint: one lap, shorter clock
+	end
+	return seconds
 end
 
 function RoundService:_enterRacing()
@@ -541,7 +634,10 @@ function RoundService:_attachStories(standings)
 					end
 				end
 			end
-			entry.story = RaceRules.StoryLine({ place = entry.place, field = #standings, grid = racer.slot, finished = entry.finished, recoveries = racer.recoveries or 0, laps = racer.lapTimes, ledGates = led, gates = seen, bestGain = bestGain })
+			entry.story = RaceRules.StoryLine({ place = entry.place, field = #standings, grid = racer.slot, finished = entry.finished, recoveries = racer.recoveries or 0, laps = racer.lapTimes, ledGates = led, gates = seen, bestGain = bestGain, eliminated = racer.eliminated })
+			if self.mode == "Knockout" and entry.place == 1 and entry.finished and entry.story then
+				entry.story = "Survived every cut and won  ·  " .. entry.story
+			end
 		end
 	end
 end
@@ -791,7 +887,7 @@ function RoundService:ResolveSpawn(player, reason)
 		if state == S.Preparing or state == S.Countdown then
 			return { CFrame = self.track:GetGridCFrame(racer.slot), Zone = ZONES.Race, Frozen = true }
 		elseif state == S.Racing or state == S.Results then
-			if racer.finished then
+			if racer.finished or racer.eliminated then
 				return { CFrame = self.track:GetFinishRespawnCFrame(), Zone = ZONES.Race, Frozen = false }
 			end
 			if state == S.Racing then
@@ -820,7 +916,7 @@ end
 function RoundService:IsOnGridOrRacing(player)
 	local racer = self.racerByPlayer[player]
 	local state = self.state
-	return racer ~= nil and not racer.finished and (state == S.Preparing or state == S.Countdown or state == S.Racing)
+	return racer ~= nil and not racer.finished and not racer.eliminated and (state == S.Preparing or state == S.Countdown or state == S.Racing)
 end
 
 ---------------------------------------------------------------------------------------------
@@ -838,7 +934,7 @@ function RoundService:_onProgress(player, info)
 		return
 	end
 	local racer = self.racerByPlayer[player]
-	if not racer then
+	if not racer or racer.eliminated then
 		return
 	end
 	if self.stats then
@@ -855,6 +951,7 @@ function RoundService:_onProgress(player, info)
 			if event.kind == "Lap" then
 				racer.lapTimes = racer.lapTimes or {}
 				racer.lapTimes[#racer.lapTimes + 1] = event.lapSeconds
+				self:_knockoutCross(racer, event.lap) -- release push: Knockout cuts at lap lines
 			end
 			-- challenges brief: signed gap to the racer just ahead at this gate (and tell them)
 			self.gateLog = self.gateLog or {}
@@ -875,7 +972,7 @@ function RoundService:_onProgress(player, info)
 					index = event.checkpoint or 0, -- checkpoint within the lap (0 on a lap line)
 					total = #layout.Checkpoints,
 					lap = event.kind == "Lap" and (event.lap + 1) or event.lap, -- the lap now being driven
-					laps = layout.Loop and layout.Laps or 1,
+					laps = layout.Loop and (self.raceLaps or layout.Laps) or 1,
 					lapSeconds = event.lapSeconds,
 					serverTime = workspace:GetServerTimeNow(),
 				})
@@ -961,7 +1058,7 @@ function RoundService:_checkRaceComplete()
 		if not racer.isBot then
 			humans = humans + 1
 		end
-		if not racer.finished then
+		if not racer.finished and not racer.eliminated then
 			allDone = false
 			if not racer.isBot then
 				humansDone = false
@@ -997,6 +1094,16 @@ function RoundService:_onPlayerLeaving(player)
 			end
 		end
 		self.checkpoints:RemoveRacer(player)
+		if self.knockout and not racer.eliminated and not racer.finished then
+			self.knockout.alive = math.max(0, self.knockout.alive - 1)
+			for line, gate in pairs(self.knockout.gates) do
+				if not gate.done then
+					gate.survivors = math.max(1, gate.survivors - (gate.crossed[racer] and 0 or 1))
+					gate.crossed[racer] = nil
+					self:_knockoutClose(line)
+				end
+			end
+		end
 		local humans = 0
 		for _, other in ipairs(self.racers) do
 			if not other.isBot then
@@ -1043,6 +1150,8 @@ function RoundService:GetSnapshot()
 			story = entry.story, -- challenges brief: results only (nil during the race)
 			plate = entry.plate, -- shop brief: results nameplate + podium effect (race snapshot)
 			podium = entry.podium,
+			eliminated = entry.eliminated, -- release push: knockout line (nil = still in / finished)
+			team = entry.team,
 		}
 	end
 	local queued = {}
@@ -1068,8 +1177,13 @@ function RoundService:GetSnapshot()
 		raceStartedAt = self.raceStartedAt,
 		trackId = self.track:GetLayout(ZONES.Race).Definition.Id,
 		checkpointTotal = #self.track:GetLayout(ZONES.Race).Checkpoints, -- per lap
-		laps = self.track:GetLayout(ZONES.Race).Loop and self.track:GetLayout(ZONES.Race).Laps or 1,
+		laps = self.track:GetLayout(ZONES.Race).Loop and (self.raceLaps or self.track:GetLayout(ZONES.Race).Laps) or 1,
 		mode = self.rankedRound and "Ranked" or "Casual", -- brief 3 E
+		raceMode = self.mode or "Classic", -- release push: this round's mode
+		nextMode = RaceModes.ForRound(self.roundId + 1, false, nil),
+		knockoutAlive = self.knockout and self.knockout.alive or nil,
+		teamScore = self.mode == "Teams" and (RaceModes.TeamScores(standings)) or nil,
+		teamWinner = self.mode == "Teams" and select(2, RaceModes.TeamScores(standings)) or nil,
 		finishGrace = self.leaderGrace == true, -- the clock is now the finish grace (show it)
 		racers = racers,
 		queued = queued,
@@ -1133,7 +1247,7 @@ end
 -- A3: abilities and micro-skills only count for a live, unfinished racer during Racing.
 function RoundService:IsActiveRacer(player)
 	local racer = self.racerByPlayer[player]
-	return self.state == S.Racing and racer ~= nil and not racer.finished
+	return self.state == S.Racing and racer ~= nil and not racer.finished and not racer.eliminated
 end
 
 function RoundService:GetActiveRacers()
@@ -1142,7 +1256,7 @@ function RoundService:GetActiveRacers()
 		return out
 	end
 	for _, racer in ipairs(self.racers) do
-		if not racer.finished and racer.player and racer.player.Parent then
+		if not racer.finished and not racer.eliminated and racer.player and racer.player.Parent then
 			out[#out + 1] = racer.player
 		end
 	end
@@ -1168,7 +1282,7 @@ end
 
 function RoundService:IsFinishedRacer(entity)
 	local racer = self.racerByPlayer[entity]
-	return racer ~= nil and racer.finished == true
+	return racer ~= nil and (racer.finished == true or racer.eliminated ~= nil) -- knocked out = done racing
 end
 
 -- The marble of a human or a bot racer.

@@ -62,7 +62,25 @@ function Nameplates.new()
 end
 
 -- folder = the marbles folder; ownBall = never tagged; hideAll = grid / capture view
-function Nameplates:Step(dt, folder, ownBall, hideAll)
+-- release push (pure): marble name -> team colour for a Teams snapshot (nil otherwise)
+function Nameplates.TeamColors(snap, marbleName, teams)
+	if type(snap) ~= "table" or snap.raceMode ~= "Teams" then
+		return nil
+	end
+	local colors = {}
+	for _, t in ipairs(teams) do
+		colors[t.Id] = t.Color
+	end
+	local out = {}
+	for _, r in ipairs(snap.racers or {}) do
+		if r.team and colors[r.team] and r.userId then
+			out[marbleName(r.userId)] = colors[r.team]
+		end
+	end
+	return out
+end
+
+function Nameplates:Step(dt, folder, ownBall, hideAll, teamColors)
 	self.timer = self.timer + dt
 	if self.timer < 0.15 or not folder then
 		return
@@ -88,6 +106,14 @@ function Nameplates:Step(dt, folder, ownBall, hideAll)
 		local want = show[id] == true
 		if plate.Enabled ~= want then
 			plate.Enabled = want
+		end
+		-- team race: the name takes the team colour (back to white otherwise)
+		local label = plate:FindFirstChildWhichIsA("TextLabel", true)
+		if label then
+			local color = teamColors and teamColors[id] or Color3.new(1, 1, 1)
+			if label.TextColor3 ~= color then
+				label.TextColor3 = color
+			end
 		end
 	end
 end

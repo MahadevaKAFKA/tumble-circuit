@@ -18,6 +18,28 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 1: game modes (v43, private)
+
+Owner: "research everything ... and implement them ... full, ready to be released build".
+Research and plan: docs/RELEASE_RESEARCH.md.
+
+- **Four modes, one rotation:** CLASSIC (the map's 3 laps) · KNOCKOUT (the last places are cut
+  at each lap line: 8 -> 5 -> 2, 16 -> 11 -> 5; a final of at least 2) · SPRINT (one lap, shorter
+  clock) · TEAM RACE (Red / Blue alternate by grid slot; 10/8/6/5/4/3/2/1 points per finisher;
+  ties go to the best single finish). Rotation Classic, Knockout, Classic, Sprint, Teams; Ranked
+  is always Classic; too few racers or a map without laps falls back to Classic.
+- Knocked-out racers go to the finisher deck and spectate; bots too. Standings: finishers,
+  then racers still in, then later cuts above earlier cuts. The results story says "Knocked
+  out at lap line 1 (P6)" or "Survived every cut and won".
+- UI: phase strip "KNOCKOUT · QUEUE OPEN" (next mode in the lobby), a mode chip under the race
+  strip ("KNOCKOUT · 5 LEFT", "YOU: RED · RED 12 - 9 BLUE", "SPRINT · ONE LAP"), the knockout
+  banner ("KNOCKOUT! 3 OUT · 5 LEFT" / "YOU'RE OUT"), team-coloured nameplates, and a results
+  heading ("RED TEAM WINS · 14 - 10"). Protocol v18 (ModeEvent).
+
+**Verified here:** 1008 offline checks incl. Modes.spec (22: rotation, fallbacks, cut schedule
+for every field size, a simulated knockout round on RoundService's own methods, standings,
+teams, Sprint laps, text). **Not verified:** a real knockout / team race in Roblox.
+
 ## 2026-11-27 — Shop brief: launch catalog, storefront, owner preview, verified grants (v42, private)
 
 Brief: Tumble-Circuit-Shop-and-Microtransactions-Claude-Master-Prompt. Details + the exact owner

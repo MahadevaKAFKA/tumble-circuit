@@ -45,6 +45,9 @@ function ProgressService:Standings(racers)
 			checkpoint = racer.player and self.checkpoints:GetConfirmed(racer.player) or (racer.checkpoint or 0),
 			progressS = s,
 			laps = racer.lapTimes, -- circuits: completed lap times (results show the splits)
+			eliminated = racer.eliminated, -- release push: Knockout line where this racer was cut
+			knockoutOrder = racer.knockoutOrder,
+			team = racer.team,
 		}
 	end
 	return RaceRules.SortStandings(entries)

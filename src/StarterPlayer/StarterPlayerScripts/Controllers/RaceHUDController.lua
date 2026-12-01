@@ -274,6 +274,9 @@ function RaceHUD:UseStrip()
 		self.lapPips[i] = pip
 	end
 	-- the deadline only when it matters (finish grace running, or under a minute left)
+	-- release push: the mode chip ("KNOCKOUT · 5 LEFT", "RED  12 - 9  BLUE", "SPRINT")
+	self.modeChip = UIKit.label(root, { Name = "ModeChip", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(150, 20), Font = Enum.Font.GothamBlack, TextScaled = false, TextSize = 12, TextColor3 = palette.Yellow, BackgroundColor3 = UIKit.Colors.Surface, BackgroundTransparency = 0.3, Text = "", Visible = false })
+	UIKit.corner(self.modeChip, 0.3)
 	self.deadline = UIKit.label(root, { Name = "Deadline", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(240, 22), Font = Enum.Font.GothamBold, TextColor3 = palette.Coral, BackgroundColor3 = UIKit.Colors.Surface, BackgroundTransparency = 0.3, Text = "", Visible = false })
 	UIKit.corner(self.deadline, 0.1)
 	self:_placeUnderStrip()
@@ -294,6 +297,30 @@ function RaceHUD:_placeUnderStrip()
 	self.checkpoint.AnchorPoint = Vector2.new(1, 0)
 	self.deadline.AnchorPoint = left and Vector2.new(0, 0) or Vector2.new(0.5, 0)
 	self.deadline.Position = left and UDim2.fromOffset(14 + 150, 70) or UDim2.new(0.5, 0, 0, 70)
+	if self.modeChip then
+		self.modeChip.Position = left and UDim2.fromOffset(14, 82) or UDim2.new(0.5, -220, 0, 82)
+	end
+end
+
+-- release push (pure): the mode chip text + colour for a snapshot (nil = hide: Classic)
+function RaceHUD.ModeChipText(snap, localUserId)
+	if type(snap) ~= "table" then
+		return nil
+	end
+	if snap.raceMode == "Knockout" then
+		return string.format("KNOCKOUT  ·  %d LEFT", snap.knockoutAlive or 0), "Coral"
+	elseif snap.raceMode == "Sprint" then
+		return "SPRINT  ·  ONE LAP", "Cyan"
+	elseif snap.raceMode == "Teams" and snap.teamScore then
+		local mine
+		for _, r in ipairs(snap.racers or {}) do
+			if r.userId == localUserId then
+				mine = r.team
+			end
+		end
+		return string.format("%sRED %d  -  %d BLUE", mine and (mine == "Red" and "YOU: RED  ·  " or "YOU: BLUE  ·  ") or "", snap.teamScore.Red or 0, snap.teamScore.Blue or 0), mine == "Blue" and "Cyan" or "Coral"
+	end
+	return nil
 end
 
 -- The race layout (circuit lap state, targets for the missed-checkpoint cue)
@@ -410,6 +437,15 @@ function RaceHUD:SetCourseName(name)
 end
 
 function RaceHUD:Update(ctx)
+	if self.modeChip then
+		local text, tone = RaceHUD.ModeChipText(self.snapshot, ctx and ctx.localUserId)
+		self.modeChip.Visible = text ~= nil and self.snapshot ~= nil and self.snapshot.state == "Racing"
+		if text then
+			UIKit.setText(self.modeChip, text)
+			self.modeChip.TextColor3 = palette[tone] or palette.Yellow
+			self.modeChip.Size = UDim2.fromOffset(#text > 20 and 210 or 150, 20)
+		end
+	end
 	if self.gapChip and self.gapUntil and os.clock() > self.gapUntil then
 		self.gapChip.Visible = false
 		self.gapUntil = nil

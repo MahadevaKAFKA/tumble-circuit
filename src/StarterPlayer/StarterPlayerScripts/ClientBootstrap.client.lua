@@ -962,6 +962,23 @@ maid:Give(remote.CheckpointFeedback.OnClientEvent:Connect(function(data)
 		sound:Play("Checkpoint")
 	end
 end))
+-- release push: knockout cuts ("KNOCKOUT! 3 OUT - 5 LEFT"; your own cut in coral)
+maid:Give(remote.ModeEvent.OnClientEvent:Connect(function(data)
+	if type(data) ~= "table" or data.kind ~= "Knockout" or type(data.out) ~= "table" then
+		return
+	end
+	local mine = false
+	for _, who in ipairs(data.out) do
+		if who.userId == player.UserId then
+			mine = true
+		end
+	end
+	if mine then
+		raceHud:Flash("YOU'RE OUT  ·  KNOCKED OUT AT LAP LINE " .. tostring(data.line), GameConfig.Palette.Coral, 3)
+	else
+		raceHud:Flash(string.format("KNOCKOUT!  %d OUT  ·  %d LEFT", #data.out, data.survivors or 0), GameConfig.Palette.Yellow, 2.4)
+	end
+end))
 maid:Give(remote.FinishNotice.OnClientEvent:Connect(function(data)
 	if type(data) ~= "table" or type(data.place) ~= "number" then
 		return
@@ -1702,7 +1719,7 @@ RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, f
 	else
 		wrongWay.seconds, wrongWay.lastS = 0, nil
 	end
-	nameplates:Step(dt, marblesFolder, ball, (state == S.Preparing or state == S.Countdown) and amRacing())
+	nameplates:Step(dt, marblesFolder, ball, (state == S.Preparing or state == S.Countdown) and amRacing(), NameplateController.TeamColors(snapshot, Protocol.MarbleName, require(Shared:WaitForChild("RaceModes")).Teams))
 	readability:Step(PhysicsConfig.Ball.Radius)
 	if amRacing() and rank.panel.Visible then
 		rank:Close() -- never over a race
@@ -1710,7 +1727,7 @@ RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, f
 	if amRacing() and challenge.cardPanel.Visible then
 		challenge:Close()
 	end
-	raceHud:Update({ now = now, device = input.device, queued = queued, spectatingName = spectatingName, stuck = stuck.shown, progress = progressFraction, rivals = rivalFractions })
+	raceHud:Update({ localUserId = player.UserId, now = now, device = input.device, queued = queued, spectatingName = spectatingName, stuck = stuck.shown, progress = progressFraction, rivals = rivalFractions })
 	results:Update(now)
 	social:Update(now)
 	matchUi:Update({ now = now, racing = amRacing(), raceRunning = raceRunning(), spectating = spectate.active })

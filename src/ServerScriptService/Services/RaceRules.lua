@@ -53,6 +53,19 @@ function RaceRules.CompareStandings(a, b)
 		end
 		return a.ordinal < b.ordinal
 	end
+	-- release push (Knockout): still racing > knocked out; cut later > cut earlier
+	if (a.eliminated ~= nil) ~= (b.eliminated ~= nil) then
+		return b.eliminated ~= nil
+	end
+	if a.eliminated then
+		if a.eliminated ~= b.eliminated then
+			return a.eliminated > b.eliminated
+		end
+		if (a.knockoutOrder or 0) ~= (b.knockoutOrder or 0) then
+			return (a.knockoutOrder or 0) < (b.knockoutOrder or 0)
+		end
+		return a.ordinal < b.ordinal
+	end
 	if (a.dnf == true) ~= (b.dnf == true) then
 		return b.dnf == true
 	end
@@ -165,7 +178,9 @@ function RaceRules.StoryLine(info)
 	local place, grid = info.place, info.grid
 	local recoveries = info.recoveries or 0
 	local parts = {}
-	if not info.finished then
+	if info.eliminated then
+		parts[1] = string.format("Knocked out at lap line %d (P%d)", info.eliminated, place)
+	elseif not info.finished then
 		parts[1] = recoveries > 0 and string.format("Out of time after %d recover%s", recoveries, recoveries == 1 and "y" or "ies") or "Out of time - the clock beat you this one"
 	elseif place == 1 and info.gates and info.gates > 0 and info.ledGates == info.gates then
 		parts[1] = "Led every gate, start to finish"

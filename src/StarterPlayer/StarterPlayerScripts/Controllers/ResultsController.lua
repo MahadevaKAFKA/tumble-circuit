@@ -51,7 +51,7 @@ function Results.new()
 
 	local panel = UIKit.panel(root, { Name = "Results", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(980, 560), BackgroundTransparency = 0.06 })
 	UIKit.new("UIStroke", { Color = palette.Cyan, Thickness = 2 }, panel)
-	UIKit.label(panel, { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 44), Font = Enum.Font.GothamBlack, TextColor3 = palette.Cyan, Text = "RACE RESULTS" })
+	self.heading = UIKit.label(panel, { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 44), Font = Enum.Font.GothamBlack, TextColor3 = palette.Cyan, Text = "RACE RESULTS" })
 
 	-- podium (left half)
 	self.podium = {}
@@ -134,6 +134,22 @@ function Results:SetVisible(visible)
 	self.gui.Enabled = visible
 end
 
+-- Pure (release push): the results heading for a snapshot
+function Results.Heading(snap)
+	if snap and snap.raceMode == "Teams" and snap.teamScore then
+		local s = snap.teamScore
+		if snap.teamWinner == "Draw" then
+			return string.format("TEAM RACE  ·  DRAW  %d - %d", s.Red or 0, s.Blue or 0), "Yellow"
+		end
+		return string.format("%s TEAM WINS  ·  %d - %d", string.upper(snap.teamWinner or ""), math.max(s.Red or 0, s.Blue or 0), math.min(s.Red or 0, s.Blue or 0)), snap.teamWinner == "Red" and "Coral" or "Cyan"
+	elseif snap and snap.raceMode == "Knockout" then
+		return "KNOCKOUT RESULTS", "Coral"
+	elseif snap and snap.raceMode == "Sprint" then
+		return "SPRINT RESULTS", "Cyan"
+	end
+	return "RACE RESULTS", "Cyan"
+end
+
 -- Pure (shop brief): the nameplate style for a plate id (unknown / retired -> the free plate)
 function Results.PlateStyle(plateId)
 	return { checkered = plateId == "plate_gridline" }
@@ -166,6 +182,12 @@ function Results:ApplySnapshot(snap, localUserId)
 	if snap.state ~= S.Results then
 		return
 	end
+	-- release push: the heading names the mode and, in a team race, the winning team + score
+	local headingText, headingColor = Results.Heading(snap)
+	if self.heading then
+		UIKit.setText(self.heading, headingText)
+		self.heading.TextColor3 = palette[headingColor] or palette.Cyan
+	end
 	for place = 1, 3 do
 		local entry = snap.racers[place]
 		local p = self.podium[place]
@@ -173,7 +195,7 @@ function Results:ApplySnapshot(snap, localUserId)
 		if entry then
 			UIKit.setText(p.name, (entry.isBot and "[BOT] " or "") .. tostring(entry.name))
 			-- DNF shows how far they got (owner report 2026-11-25: every bot DNF, no clue why)
-			UIKit.setText(p.time, entry.dnf and string.format("DNF CP %d/%d", entry.checkpoint or 0, snap.checkpointTotal or 0) or (entry.seconds and Utility.formatTime(entry.seconds) or ""))
+			UIKit.setText(p.time, entry.eliminated and string.format("OUT AT LAP LINE %d", entry.eliminated) or (entry.dnf and string.format("DNF CP %d/%d", entry.checkpoint or 0, snap.checkpointTotal or 0)) or (entry.seconds and Utility.formatTime(entry.seconds) or ""))
 			p.marble.BackgroundColor3 = entry.userId == localUserId and palette.Mint or (entry.isBot and palette.Coral or p.marble.BackgroundColor3)
 			p.checker.Visible = Results.PlateStyle(entry.plate).checkered
 		end
