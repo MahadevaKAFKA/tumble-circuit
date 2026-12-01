@@ -220,8 +220,34 @@ end
 function C3:Lerp(o, t)
 	return newC3(self.R + (o.R - self.R) * t, self.G + (o.G - self.G) * t, self.B + (o.B - self.B) * t)
 end
+function C3:ToHSV()
+	local r, g, b = self.R, self.G, self.B
+	local mx, mn = math.max(r, g, b), math.min(r, g, b)
+	local d = mx - mn
+	local h = 0
+	if d > 0 then
+		if mx == r then
+			h = ((g - b) / d) % 6
+		elseif mx == g then
+			h = (b - r) / d + 2
+		else
+			h = (r - g) / d + 4
+		end
+		h = h / 6
+	end
+	return h, mx == 0 and 0 or d / mx, mx
+end
+local function fromHSV(h, s, v)
+	h = (h % 1) * 6
+	local i = math.floor(h)
+	local f = h - i
+	local p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+	local rgb = ({ { v, t, p }, { q, v, p }, { p, v, t }, { p, q, v }, { t, p, v }, { v, p, q } })[i % 6 + 1]
+	return newC3(rgb[1], rgb[2], rgb[3])
+end
 shim.Color3 = {
 	new = newC3,
+	fromHSV = fromHSV,
 	fromRGB = function(r, g, b)
 		return newC3(r / 255, g / 255, b / 255)
 	end,

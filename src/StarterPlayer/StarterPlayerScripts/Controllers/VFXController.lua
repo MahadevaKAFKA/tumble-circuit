@@ -174,6 +174,9 @@ VFXController.Bursts = {
 	burst_lightning = { colors = { palette.Yellow, palette.Violet }, count = 14, up = 32, out = 3, thin = true },
 	burst_s1_launch = { colors = { palette.Cyan, palette.Yellow }, count = 24, up = 26, out = 8, thin = true }, -- D: Season 1 premium lane
 	burst_supernova = { colors = { palette.Cyan, palette.Coral, palette.Yellow, palette.Violet, palette.Mint, palette.White }, count = 32, up = 24, out = 12, ball = true },
+	burst_shockwave = { colors = { palette.Cyan, palette.White }, count = 22, up = 16, out = 14, ring = 2, thin = true },
+	burst_prism_nova = { colors = { Color3.fromRGB(255, 120, 220), Color3.fromRGB(120, 255, 220), palette.Yellow, palette.White }, count = 30, up = 26, out = 12, ring = 2, ball = true },
+	burst_galaxy_burst = { colors = { Color3.fromRGB(160, 120, 255), palette.White, Color3.fromRGB(39, 215, 245) }, count = 36, up = 30, out = 13, ring = 3, ball = true, pillar = true },
 	-- release push: Ranked season rewards (earned by reaching the tier); bigger tiers, bigger blasts
 	burst_rank_bronze = { colors = { Color3.fromRGB(214, 138, 74), palette.White }, count = 20, up = 22, out = 8, ring = 1 },
 	burst_rank_silver = { colors = { Color3.fromRGB(200, 210, 226), palette.White }, count = 22, up = 24, out = 9, ring = 1 },
@@ -257,10 +260,104 @@ function VFXController:_trailsLocal(now)
 	end
 end
 
+-- release push (pure): an animated skin part's colour / transparency at time t.
+-- kind: Hue (accent hue drifts), Rainbow (fast full spectrum), Pulse (glow breathes),
+-- Flicker (lava shimmer), Twinkle (each speckle on its own beat). Returns color, transparency.
+function VFXController.SkinFrame(kind, base, t, index)
+	index = index or 1
+	if kind == "Hue" or kind == "Rainbow" then
+		local h, s, v = base:ToHSV()
+		local speed = kind == "Rainbow" and 0.35 or 0.08
+		return Color3.fromHSV((h + t * speed + index * 0.17) % 1, math.max(s, 0.55), math.max(v, 0.85)), 0
+	elseif kind == "Pulse" then
+		local k = 0.5 + 0.5 * math.sin(t * 4 + index)
+		return base:Lerp(Color3.new(1, 1, 1), 0.25 * k), 0.35 * (1 - k)
+	elseif kind == "Flicker" then
+		local k = 0.5 + 0.25 * math.sin(t * 7.3 + index * 1.7) + 0.25 * math.sin(t * 13.1 + index)
+		return base:Lerp(Color3.fromRGB(255, 230, 120), 0.4 * k), 0
+	elseif kind == "Twinkle" then
+		local k = 0.5 + 0.5 * math.sin(t * 3 + index * 2.39)
+		return base, 0.8 * (1 - k)
+	end
+	return base, 0
+end
+
+function VFXController:_animateSkins(now)
+	if self.low or self.reducedMotion or not self.marbles then
+		return
+	end
+	if now < (self.nextSkinStep or 0) then
+		return
+	end
+	self.nextSkinStep = now + 1 / 30 -- 30 Hz is plenty for colour
+	local camera = workspace.CurrentCamera
+	local camPos = camera and camera.CFrame.Position or Vector3.zero
+	for _, ball in ipairs(self.marbles:GetChildren()) do
+		local kind = ball:GetAttribute("TC_Anim")
+		if kind and ball:IsA("BasePart") and (ball.Position - camPos).Magnitude < 160 then
+			for _, part in ipairs(ball:GetChildren()) do
+				local index = part:IsA("BasePart") and part:GetAttribute("TC_Index")
+				local base = index and part:GetAttribute("TC_BaseColor")
+				if typeof(base) == "Color3" then
+					local color, transparency = VFXController.SkinFrame(kind, base, now, index)
+					part.Color = color
+					part.Transparency = transparency
+				end
+			end
+			local base = ball:GetAttribute("TC_BaseColor")
+			if kind == "Rainbow" and typeof(base) == "Color3" then
+				local h = (now * 0.12) % 1
+				ball.Color = base:Lerp(Color3.fromHSV(h, 0.35, 1), 0.5)
+			end
+		end
+	end
+end
+
+-- release push: sparks when your marble hits another one hard (local only, 0.35 s cooldown)
+function VFXController:_contactSparks(now)
+	if self.low or self.reducedMotion or not self.marbles then
+		return
+	end
+	local me = ballFor(self, game:GetService("Players").LocalPlayer.UserId)
+	if not me or now < (self.nextSpark or 0) then
+		return
+	end
+	local myVel = me.AssemblyLinearVelocity
+	for _, other in ipairs(self.marbles:GetChildren()) do
+		if other ~= me and other:IsA("BasePart") then
+			local offset = other.Position - me.Position
+			local reach = (me.Size.X + other.Size.X) / 2 + 0.35
+			if offset.Magnitude < reach then
+				local closing = (myVel - other.AssemblyLinearVelocity):Dot(offset.Unit)
+				if closing > VFXController.SparkSpeed then
+					self.nextSpark = now + 0.35
+					self:Sparks(me.Position + offset * 0.5, math.clamp(closing / 60, 0.4, 1))
+					return
+				end
+			end
+		end
+	end
+end
+VFXController.SparkSpeed = 22
+
+function VFXController:Sparks(position, strength)
+	local t = workspace:GetServerTimeNow()
+	local n = math.floor(6 + 10 * (strength or 0.5))
+	for i = 1, n do
+		local bit = effectPart({ Size = Vector3.new(0.12, 0.12, 0.7), Color = (i % 3 == 0) and palette.White or palette.Yellow })
+		local angle = i / n * math.pi * 2
+		local velocity = Vector3.new(math.cos(angle) * 14, 6 + (i % 4) * 3, math.sin(angle) * 14)
+		bit.CFrame = CFrame.new(position)
+		self:_add({ startedAt = t, endsAt = t + 0.45, part = bit, cleanup = { bit }, confetti = { origin = position, velocity = velocity, spin = i } })
+	end
+end
+
 function VFXController:Step()
 	-- (2026-11-26) equipped trails are drawn by SpeedFeelController; this only keeps any old
 	-- server-built trail switched off
 	self:_trailsLocal(os.clock())
+	self:_animateSkins(os.clock())
+	self:_contactSparks(os.clock())
 	local t = workspace:GetServerTimeNow()
 	for i = #self.effects, 1, -1 do
 		local e = self.effects[i]

@@ -13,10 +13,28 @@ Baseline: docs/AUDIT_BASELINE.md.
 that v16–v20 (B1–D) "work as intended". The real race times and two-player features have not
 been measured yet. Nothing is purchasable: every product id is nil and paid capsules are off.
 The promo pack adds no monetization. Every deploy stays private.
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-01
 
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
+
+## 2026-12-01 — Release push 3: effects and skins (v45, private)
+
+- **8 new skins in the capsule pool**, 7 of them **animated on screen** (colour only; size, grip and
+  collision unchanged): Hologram (hue drift), Sunset Glass (hue drift), Plasma Pulse and Neon
+  Racer (glow breathes), Lava Lamp (lava shimmer), Galaxy Drift (twinkling stars), **Rainbow
+  Road** (Mythic, full spectrum). Plus Checkered Flag. Animation is local, 30 Hz, within 160
+  studs, and off on Low graphics or Reduced Motion.
+- **4 new trails** (Pixel, Plasma, Lava Flow, Prism) and **3 new finish bursts** (Shockwave,
+  Prism Nova, Galaxy Burst: shockwave rings, light flash and a beam).
+- **Overtake pops**: "+2 · P3" (mint) / "-1 · P4" (coral) beside the place badge as you gain or
+  lose places in a race.
+- **Victory rain**: winning shows a gold VICTORY with confetti falling down the screen
+  (Reduced Motion: the word only).
+- **Contact sparks** when your marble hits another hard (local, 0.35 s cooldown).
+- Capsule odds update themselves: Mythic items are now 0.5% / 3 = 0.167% each; the Capsule Lab
+  lists all 43 marbles.
+- Checks: 1034 offline (new Effects.spec, 18 checks). **Implemented, untested** on a device.
 
 ## 2026-12-01 — Release push 2: rank system (v44, private)
 

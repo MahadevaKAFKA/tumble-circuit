@@ -131,6 +131,7 @@ ok    src/Tests/Unit/Circuits.spec.lua
 ok    src/Tests/Unit/DCommerce.spec.lua
 ok    src/Tests/Unit/Dressing.spec.lua
 ok    src/Tests/Unit/Economy.spec.lua
+ok    src/Tests/Unit/Effects.spec.lua
 ok    src/Tests/Unit/Environment.spec.lua
 ok    src/Tests/Unit/FreeLook.spec.lua
 ok    src/Tests/Unit/HazardReset.spec.lua
@@ -165,7 +166,7 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 433.5 ms
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 386.9 ms
 PRINT	[TumbleCircuit] server ready (A6.0, protocol v18)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
@@ -542,8 +543,8 @@ PASS  Anchor: incoming impulse scaled to 30%
 PASS  Bounce Burst: one bounded upward bounce on the next hit, only once
 
 -- B3 progression specs --
-PASS  35 marbles: 12 Common / 10 Rare / 7 Epic / 4 Legendary / 2 Mythic
-PASS  12 trails, 8 finish bursts, 8 emotes
+PASS  43 marbles (35 + 8 release-push skins): 12 Common / 12 Rare / 10 Epic / 6 Legendary / 3 Mythic
+PASS  16 trails, 11 finish bursts, 8 emotes (release push added 4 trails + 3 bursts)
 PASS  exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium + 6 Ranked tier bursts, nothing else
 PASS  ids are stable lowercase slugs (not display names), <= 40 chars
 PASS  starters and defaults exist (Cobalt, Dust, Confetti, 3 emotes)
@@ -590,7 +591,7 @@ PASS  'within N' text values (1 = next open)
 PASS  item odds sum to 100% (counters 0/0)
 PASS  item odds sum to 100% (counters 14/0)
 PASS  item odds sum to 100% (counters 0/59)
-PASS  Mythic item odds = 0.5% / 2 = 0.25%, shown with enough decimals
+PASS  Mythic item odds = 0.5% / 3 = 0.167%, shown with enough decimals
 PASS  100k base draws match 55/30/11/3.5/0.5 within tolerance
 PASS  items inside a tier are uniform (each Common within 5% of expected)
 PASS  pity branches never give less than promised (5k draws each)
@@ -637,7 +638,7 @@ PASS  reveal fillers: only the case's own pool, distributed like the shown odds
 PASS  an open is saved as not yet seen until the reveal is shown
 PASS  marking a reveal seen is idempotent and grants / charges nothing
 PASS  an unseen result survives a save + reload (returns after a disconnect)
-PASS  Capsule Lab shows 5 tier lines and all 35 item lines from the same odds
+PASS  Capsule Lab shows 5 tier lines and all 43 item lines from the same odds
 PASS  Capsule Lab follows the server's counters (pity branch shown)
 info  100k base draws observed: Common 55.186%, Rare 29.924%, Epic 10.904%, Legendary 3.474%, Mythic 0.512%
 WARN	[Shop] receipt for unknown product 999 - not granted
@@ -1294,4 +1295,24 @@ PASS  results heading: 'RED TEAM WINS · 14 - 10' / 'KNOCKOUT RESULTS'
 PASS  nameplates take team colours only in a team race
 PASS  phase strip: 'KNOCKOUT · ' before the phase; Classic adds nothing
 
-1016 passed, 0 failed (+ 0 syntax failures)
+-- Effects specs (animated skins, bursts, overtakes, victory) --
+PASS  7 animated skins, each with a known animation (Hue / Rainbow / Pulse / Flicker / Twinkle)
+PASS  the 8 skins, 4 trails and 3 bursts exist and drop from capsules (not exclusive)
+PASS  Rainbow Road is Mythic, Lava Lamp / Galaxy Drift Legendary
+PASS  every catalog burst (shop, ranked, release push) has its own VFX style
+PASS  Galaxy Burst is the biggest release-push blast: 3 rings + a beam
+PASS  Rainbow: the colour moves over time
+PASS  Hue: neighbouring stripes sit at different hues
+PASS  every animation keeps colour channels and transparency inside 0..1
+PASS  Twinkle: speckles blink on their own beats
+PASS  an unknown animation leaves the colour alone
+PASS  overtake pop: 'P5 -> P3' shows '+2 · P3' in mint, losing places shows coral
+PASS  no pop when the place doesn't change or isn't known
+PASS  victory confetti starts across the top of the screen and falls
+PASS  the skin animator skips Low graphics and Reduced Motion
+PASS  the skin animator only writes Color / Transparency (never Size, physics or CFrame)
+PASS  contact sparks: local only, Reduced Motion / Low off, with a cooldown
+PASS  MarbleLook tags animated parts with TC_Anim / TC_Index / TC_BaseColor
+PASS  only your own win plays the victory rain (Reduced Motion passed through)
+
+1034 passed, 0 failed (+ 0 syntax failures)

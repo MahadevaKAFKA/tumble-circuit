@@ -985,6 +985,9 @@ maid:Give(remote.FinishNotice.OnClientEvent:Connect(function(data)
 	end
 	if data.userId == player.UserId then
 		raceHud:Flash(string.format("FINISHED  #%d", data.place), GameConfig.Palette.Mint, 2.5)
+		if data.place == 1 then
+			raceHud:Victory(reducedMotion) -- release push: you won
+		end
 		sound:Play("Finish")
 		if currentBall and currentBall.Parent then
 			vfx:Confetti(currentBall.Position + Vector3.new(0, 2, 0), currentBall:GetAttribute("TC_Burst")) -- every finisher gets one (B3: their equipped burst)

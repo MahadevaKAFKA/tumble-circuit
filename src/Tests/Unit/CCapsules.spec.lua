@@ -67,7 +67,7 @@ function Spec.run(m)
 			each = entry.p
 		end
 	end
-	check("Mythic item odds = 0.5% / 2 = 0.25%, shown with enough decimals", math.abs(each - 0.0025) < 1e-12 and O.Percent(each) == "0.250%" and O.Percent(0.00001) ~= "0%")
+	check("Mythic item odds = 0.5% / 3 = 0.167%, shown with enough decimals", math.abs(each - 0.005 / 3) < 1e-12 and O.Percent(each) == "0.167%" and O.Percent(0.00001) ~= "0%")
 
 	-- 100,000 base draws (counters held at 0: base table only; the pity-mixed long run differs)
 	local rng = lcg(20261125)
@@ -372,7 +372,7 @@ function Spec.run(m)
 	end
 	if Lab then
 		local tiers, items, branch = Lab.OddsLines(0, 0)
-		check("Capsule Lab shows 5 tier lines and all 35 item lines from the same odds", #tiers == 5 and #items == 35 and branch == "Base" and string.find(tiers[5], "0.500%%") ~= nil)
+		check("Capsule Lab shows 5 tier lines and all 43 item lines from the same odds", #tiers == 5 and #items == 43 and branch == "Base" and string.find(tiers[5], "0.500%%") ~= nil)
 		local _, _, b2 = Lab.OddsLines(14, 0)
 		check("Capsule Lab follows the server's counters (pity branch shown)", b2 == "EpicPity")
 	end

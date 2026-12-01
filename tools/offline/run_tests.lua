@@ -140,6 +140,7 @@ H.stubServices = { Players = {}, RunService = {} }
 modules.RoundServicePure = H.module("ServerScriptService/Services/RoundService")
 H.stubServices = {}
 modules.AbilityPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/AbilityController")
+modules.VFXPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/VFXController")
 H.stubServices = {}
 
 -- A5 UI text scan: every string literal in client code (comments stripped).
@@ -336,6 +337,7 @@ local suites = {
 	{ "Challenge specs (Drop Shaft loop, mastery, ghosts)", root .. "/src/Tests/Unit/Challenges.spec.lua" },
 	{ "Shop specs (launch catalog, bundles, checkout, preview, verification)", root .. "/src/Tests/Unit/Shop.spec.lua" },
 	{ "Mode specs (Classic / Sprint / Knockout / Team Race)", root .. "/src/Tests/Unit/Modes.spec.lua" },
+	{ "Effects specs (animated skins, bursts, overtakes, victory)", root .. "/src/Tests/Unit/Effects.spec.lua" },
 }
 local passed, failed = 0, 0
 -- Boot smoke (2026-11-26): both bootstrap main chunks run end to end against proxy Roblox APIs

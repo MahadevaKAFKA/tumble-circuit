@@ -34,8 +34,8 @@ function Spec.run(m)
 	for _, item in ipairs(base("Marble")) do
 		byRarity[item.Rarity] = (byRarity[item.Rarity] or 0) + 1
 	end
-	check("35 marbles: 12 Common / 10 Rare / 7 Epic / 4 Legendary / 2 Mythic", #base("Marble") == 35 and byRarity.Common == 12 and byRarity.Rare == 10 and byRarity.Epic == 7 and byRarity.Legendary == 4 and byRarity.Mythic == 2)
-	check("12 trails, 8 finish bursts, 8 emotes", #base("Trail") == 12 and #base("Burst") == 8 and #base("Emote") == 8)
+	check("43 marbles (35 + 8 release-push skins): 12 Common / 12 Rare / 10 Epic / 6 Legendary / 3 Mythic", #base("Marble") == 43 and byRarity.Common == 12 and byRarity.Rare == 12 and byRarity.Epic == 10 and byRarity.Legendary == 6 and byRarity.Mythic == 3)
+	check("16 trails, 11 finish bursts, 8 emotes (release push added 4 trails + 3 bursts)", #base("Trail") == 16 and #base("Burst") == 11 and #base("Emote") == 8)
 	local exclusives = 0
 	for _, item in pairs(C.Items) do
 		if item.Exclusive then
@@ -62,7 +62,7 @@ function Spec.run(m)
 	end
 	check("level rewards every 5 levels (5..50), all real items", levelsOk and n == 10)
 	check("locked items say how they're earned (no buy button)", C.HowToEarn("carbon_weave") == "Level 10 reward" and string.find(C.HowToEarn("black_hole"), "capsule") ~= nil)
-	check("capsule pools: every rarity has marbles", #C.MarblesOfRarity("Mythic") == 2 and #C.MarblesOfRarity("Common") == 12)
+	check("capsule pools: every rarity has marbles", #C.MarblesOfRarity("Mythic") == 3 and #C.MarblesOfRarity("Common") == 12)
 
 	------------------------------------------------------------------ looks are visual only
 	local ML = m.MarbleLook
@@ -179,7 +179,7 @@ function Spec.run(m)
 	local HM = m.HubMenusPure
 	if HM then
 		local state = { owned = { cobalt = true, lime_pop = true }, favorites = { lime_pop = true } }
-		check("garage filters: owned / favorites / rarity", #HM.FilterItems("Marble", "Owned", state) == 2 and #HM.FilterItems("Marble", "Favorites", state) == 1 and #HM.FilterItems("Marble", "Mythic", state) == 2 and #HM.FilterItems("Trail", "All", state) == 16)
+		check("garage filters: owned / favorites / rarity", #HM.FilterItems("Marble", "Owned", state) == 2 and #HM.FilterItems("Marble", "Favorites", state) == 1 and #HM.FilterItems("Marble", "Mythic", state) == 3 and #HM.FilterItems("Trail", "All", state) == 20)
 		check("reset timer text", HM.Duration(90061) == "1d 1h" and HM.Duration(3720) == "1h 2m")
 	end
 	local SP = m.SocialPure

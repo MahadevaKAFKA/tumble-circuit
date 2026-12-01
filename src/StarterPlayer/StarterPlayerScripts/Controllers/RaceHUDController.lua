@@ -436,7 +436,110 @@ function RaceHUD:SetCourseName(name)
 	self.courseName = name
 end
 
+-- release push (pure): an overtake pop for a place change during the race (nil = none)
+function RaceHUD.PlacePop(before, after)
+	if type(before) ~= "number" or type(after) ~= "number" or before == after then
+		return nil
+	end
+	if after < before then
+		return string.format("+%d  ·  P%d", before - after, after), "Mint"
+	end
+	return string.format("-%d  ·  P%d", after - before, after), "Coral"
+end
+
+function RaceHUD:_placePop(text, tone)
+	if not self.popLabel then
+		self.popLabel = UIKit.label(self.root, { Name = "PlacePop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 200, 0, 34), Size = UDim2.fromOffset(150, 30), Font = Enum.Font.GothamBlack, TextScaled = false, TextSize = 24, TextStrokeTransparency = 0.35, Visible = false })
+		self.popScale = UIKit.new("UIScale", { Scale = 1 }, self.popLabel)
+	end
+	UIKit.setText(self.popLabel, text)
+	self.popLabel.TextColor3 = palette[tone] or palette.White
+	self.popLabel.Visible = true
+	self.popStart = os.clock()
+end
+
+-- release push: you won - a gold "VICTORY" with confetti raining down the screen (2 s);
+-- Reduced Motion shows the word only
+function RaceHUD:Victory(reduced)
+	if not self.victory then
+		local frame = UIKit.new("Frame", { Name = "Victory", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ClipsDescendants = true }, self.root)
+		self.victory = frame
+		self.victoryWord = UIKit.label(frame, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromOffset(600, 90), Font = Enum.Font.GothamBlack, TextScaled = false, TextSize = 72, TextColor3 = palette.Yellow, TextStrokeTransparency = 0.2, Text = "VICTORY" })
+		self.victoryScale = UIKit.new("UIScale", { Scale = 1 }, self.victoryWord)
+		self.victoryBits = {}
+		local colors = { palette.Yellow, palette.Coral, palette.Cyan, palette.Mint, palette.Violet, palette.White }
+		for i = 1, 40 do
+			local bit = UIKit.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(8 + (i % 3) * 3, 14), BorderSizePixel = 0, BackgroundColor3 = colors[(i % #colors) + 1] }, frame)
+			self.victoryBits[i] = bit
+		end
+	end
+	self.victory.Visible = true
+	self.victoryStart = os.clock()
+	self.victoryReduced = reduced == true
+	for _, bit in ipairs(self.victoryBits) do
+		bit.Visible = not reduced
+	end
+end
+
+-- Pure: a confetti bit's screen position (scale) and rotation at time t
+function RaceHUD.VictoryBit(i, t)
+	local x = ((i * 37) % 100) / 100
+	local fall = 0.45 + ((i * 13) % 7) / 14
+	local y = -0.1 + t * fall + ((i * 7) % 10) / 40
+	return x + math.sin(t * 3 + i) * 0.02, y, (t * 220 + i * 40) % 360
+end
+
+function RaceHUD:_stepPops()
+	local now = os.clock()
+	if self.popLabel and self.popStart then
+		local t = now - self.popStart
+		if t > 1.3 then
+			self.popLabel.Visible = false
+			self.popStart = nil
+		else
+			self.popScale.Scale = t < 0.12 and (0.6 + t / 0.12 * 0.7) or math.max(1, 1.3 - (t - 0.12) * 1.5)
+		end
+	end
+	if self.victory and self.victoryStart then
+		local t = now - self.victoryStart
+		if t > 2.6 then
+			self.victory.Visible = false
+			self.victoryStart = nil
+		else
+			self.victoryScale.Scale = self.victoryReduced and 1 or (t < 0.2 and (0.4 + t * 4) or math.max(1, 1.2 - (t - 0.2)))
+			self.victoryWord.TextTransparency = t > 2.1 and (t - 2.1) * 2 or 0
+			if not self.victoryReduced then
+				for i, bit in ipairs(self.victoryBits) do
+					local x, y, rot = RaceHUD.VictoryBit(i, t)
+					bit.Position = UDim2.fromScale(x, y)
+					bit.Rotation = rot
+				end
+			end
+		end
+	end
+end
+
 function RaceHUD:Update(ctx)
+	self:_stepPops()
+	-- release push: overtake pops while racing (place from the live standings)
+	local snap = self.snapshot
+	if snap and snap.state == "Racing" and ctx and ctx.localUserId then
+		local place
+		for _, r in ipairs(snap.racers or {}) do
+			if r.userId == ctx.localUserId and not r.finished and not r.eliminated then
+				place = r.place
+			end
+		end
+		if place and self.lastPlace and self.lastPlaceRound == snap.roundId then
+			local text, tone = RaceHUD.PlacePop(self.lastPlace, place)
+			if text then
+				self:_placePop(text, tone)
+			end
+		end
+		self.lastPlace, self.lastPlaceRound = place, snap.roundId
+	elseif snap and snap.state ~= "Racing" then
+		self.lastPlace = nil
+	end
 	if self.modeChip then
 		local text, tone = RaceHUD.ModeChipText(self.snapshot, ctx and ctx.localUserId)
 		self.modeChip.Visible = text ~= nil and self.snapshot ~= nil and self.snapshot.state == "Racing"

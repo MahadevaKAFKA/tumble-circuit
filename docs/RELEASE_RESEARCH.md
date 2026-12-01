@@ -32,8 +32,8 @@ passes, owner preview).
    banner, team scoring, results.
 2. **Rank system**: divisions, emblems, rank changes in results, a placement counter, a global
    top-100 board, tiered season-reward finish explosions.
-3. **Effects and skins**: finish explosions, overtake pops, a win celebration, animated marble
-   skins and new trails.
+3. **Effects and skins** (v45): animated marble skins (Hue / Rainbow / Pulse / Flicker / Twinkle),
+   4 trails, 3 bursts with shockwave rings, overtake pops, a victory rain, contact sparks.
 4. **Transactions and release readiness**: Coin packs, daily login rewards, onboarding hints,
    friend invites, and a release checklist (icon, thumbnails, maturity questionnaire, passes).
 

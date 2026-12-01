@@ -98,8 +98,17 @@ function MarbleLook.Apply(ball, item, attach, trailItem)
 			Material = Enum.Material[spec.material],
 		})
 		part.CFrame = ball.CFrame * spec.offset
+		if look.anim then
+			-- release push: animated skins - the client animates tagged parts locally
+			part:SetAttribute("TC_Anim", look.anim)
+			part:SetAttribute("TC_Index", i)
+			part:SetAttribute("TC_BaseColor", spec.color)
+		end
 		attach(ball, part, spec.offset)
 	end
+	-- the base colours ride along as attributes so the animator never has to remember them
+	ball:SetAttribute("TC_Anim", look.anim)
+	ball:SetAttribute("TC_BaseColor", look.anim and look.color or nil)
 	if trailItem and trailItem.Colors then
 		local a0 = Instance.new("Attachment")
 		a0.Name = "TrailA"

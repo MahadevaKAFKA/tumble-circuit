@@ -73,6 +73,15 @@ local M = {
 	-- Mythic (2)
 	{ "celestial_ouroboros", "Celestial Ouroboros", "Mythic", { color = rgb(20, 10, 50), material = "Glass", reflectance = 0.3, pattern = "Orbit", accent = rgb(255, 212, 90), accent2 = rgb(255, 107, 112), glow = true } },
 	{ "chrono_singularity", "Chrono Singularity", "Mythic", { color = rgb(240, 240, 255), material = "Foil", reflectance = 0.6, pattern = "Halo", accent = rgb(39, 215, 245), accent2 = rgb(160, 120, 255), glow = true } },
+	-- release push: ANIMATED skins (colours move on your screen only; same size, grip, collision)
+	{ "neon_racer", "Neon Racer", "Rare", { color = rgb(14, 14, 20), material = "SmoothPlastic", pattern = "Ring", accent = rgb(39, 215, 245), glow = true, anim = "Pulse" } },
+	{ "checkered_flag", "Checkered Flag", "Rare", { color = rgb(240, 240, 240), material = "SmoothPlastic", pattern = "Bands", accent = rgb(20, 20, 24), accent2 = rgb(240, 240, 240) } },
+	{ "hologram", "Hologram", "Epic", { color = rgb(170, 230, 255), material = "Glass", reflectance = 0.3, pattern = "Orbit", accent = rgb(255, 120, 220), accent2 = rgb(120, 255, 220), glow = true, anim = "Hue" } },
+	{ "plasma_pulse", "Plasma Pulse", "Epic", { color = rgb(16, 8, 36), material = "SmoothPlastic", pattern = "Core", accent = rgb(170, 110, 255), glow = true, anim = "Pulse" } },
+	{ "sunset_glass", "Sunset Glass", "Epic", { color = rgb(255, 150, 90), material = "Glass", reflectance = 0.25, pattern = "Halo", accent = rgb(255, 90, 160), accent2 = rgb(255, 220, 120), glow = true, anim = "Hue" } },
+	{ "lava_lamp", "Lava Lamp", "Legendary", { color = rgb(60, 14, 10), material = "CrackedLava", pattern = "Bands", accent = rgb(255, 120, 30), accent2 = rgb(255, 60, 20), glow = true, anim = "Flicker" } },
+	{ "galaxy_drift", "Galaxy Drift", "Legendary", { color = rgb(12, 10, 40), material = "SmoothPlastic", pattern = "Speckle", accent = rgb(255, 255, 255), glow = true, anim = "Twinkle" } },
+	{ "rainbow_road", "Rainbow Road", "Mythic", { color = rgb(235, 235, 255), material = "Foil", reflectance = 0.4, pattern = "Stripes", accent = rgb(255, 107, 112), accent2 = rgb(110, 231, 186), glow = true, anim = "Rainbow" } },
 }
 
 local T = {
@@ -88,6 +97,11 @@ local T = {
 	{ "rainbow", "Rainbow", "Legendary", { rgb(255, 107, 112), rgb(110, 231, 186) }, "Wide" },
 	{ "starlight", "Starlight", "Legendary", { rgb(255, 255, 220), rgb(160, 120, 255) }, "Twin" },
 	{ "aurora", "Aurora", "Mythic", { rgb(110, 231, 186), rgb(160, 120, 255) }, "Twin" },
+	-- release push
+	{ "pixel", "Pixel Trail", "Rare", { rgb(120, 255, 120), rgb(20, 80, 30) }, "Thin" },
+	{ "plasma", "Plasma", "Epic", { rgb(170, 110, 255), rgb(39, 215, 245) }, "Twin" },
+	{ "lava", "Lava Flow", "Epic", { rgb(255, 160, 40), rgb(200, 30, 10) }, "Wide" },
+	{ "prism", "Prism", "Legendary", { rgb(255, 120, 220), rgb(120, 255, 220) }, "Wide" },
 }
 Catalog.TrailProfiles = { "Ribbon", "Thin", "Wide", "Twin" }
 
@@ -108,6 +122,10 @@ local B = {
 	{ "fireworks", "Fireworks", "Epic" },
 	{ "lightning", "Lightning", "Legendary" },
 	{ "supernova", "Supernova", "Mythic" },
+	-- release push: bigger blasts (rings, flash, beam)
+	{ "shockwave", "Shockwave", "Epic" },
+	{ "prism_nova", "Prism Nova", "Legendary" },
+	{ "galaxy_burst", "Galaxy Burst", "Mythic" },
 }
 
 -- Preset text only (never free text): no chat filtering needed, nothing to abuse.
