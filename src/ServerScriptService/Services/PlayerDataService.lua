@@ -23,6 +23,8 @@ local PlayerDataSchema = require(Shared:WaitForChild("PlayerDataSchema"))
 local ProgressionConfig = require(Shared:WaitForChild("ProgressionConfig"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local Utility = require(Shared:WaitForChild("Utility"))
+local DailyRewards = require(Shared:WaitForChild("DailyRewards"))
+local Wallet = require(Shared:WaitForChild("Wallet"))
 local ProfileStore = require(script.Parent:WaitForChild("ProfileStore"))
 
 local PlayerDataService = {}
@@ -336,6 +338,9 @@ function PlayerDataService:SendState(player)
 		settings = d.settings,
 		loadout = d.equippedAbilityIds,
 		serverTime = os.time(),
+		coinsBought = Wallet.Bought(d), -- release push 4: never usable for ability unlocks
+		daily = d.daily and { streak = d.daily.streak, best = d.daily.best, lastDay = d.daily.lastDay, today = DailyRewards.Today(os.time()) } or nil,
+		hintsSeen = d.hintsSeen,
 	})
 end
 

@@ -20,6 +20,7 @@ local CapsuleOdds = require(Shared:WaitForChild("CapsuleOdds"))
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local Utility = require(Shared:WaitForChild("Utility"))
+local Wallet = require(Shared:WaitForChild("Wallet"))
 
 local CapsuleService = {}
 CapsuleService.__index = CapsuleService
@@ -40,7 +41,8 @@ function CapsuleService.new(deps)
 end
 
 -- Pure transaction on profile data. rng = function() -> [0,1). Returns result table or nil, reason.
-function CapsuleService.OpenOn(data, requestId, snapshot, pools, rng, now, box)
+-- boughtOk (release push 4): may Coins bought in a Coin pack pay for this case (PolicyService)
+function CapsuleService.OpenOn(data, requestId, snapshot, pools, rng, now, box, boughtOk)
 	box = box or CapsuleOdds.Box("Marble")
 	local cost = box.Cost
 	local cap = data.capsule
@@ -61,14 +63,17 @@ function CapsuleService.OpenOn(data, requestId, snapshot, pools, rng, now, box)
 	if snapshot.cost ~= nil and snapshot.cost ~= cost then
 		return nil, string.format("The price changed to %d Coins - nothing was spent", cost)
 	end
-	if data.coins < cost then
+	if Wallet.Spendable(data, "Capsule", boughtOk) < cost then
+		if data.coins >= cost then
+			return nil, string.format("You need %d earned Coins (bought Coins can't open cases here)", cost)
+		end
 		return nil, string.format("You need %d Coins", cost)
 	end
 	local tier, id, branch = CapsuleOdds.RollWith(rng(), rng(), pools, epic, legendary)
 	if not id then
 		return nil, "Capsule unavailable"
 	end
-	data.coins = data.coins - cost
+	Wallet.Spend(data, cost, "Capsule", boughtOk)
 	CapsuleOdds.SetCounters(cap, box.Id, CapsuleOdds.After(tier, epic, legendary))
 	local owned = false
 	for _, ownedId in ipairs(data.cosmetics.owned) do
@@ -184,11 +189,12 @@ function CapsuleService:Open(player, requestId, version, epic, legendary, boxId,
 	local result
 	if ok then
 		self.counter = self.counter + 1
+		local boughtOk = self.products ~= nil and self.products:PaidRandomAllowedFor(player)
 		local rng = Random.new((os.clock() * 1e6 + player.UserId * 7919 + self.counter * 104729) % 2147483647)
 		self.data:Update(player, function(data)
 			result, reason = CapsuleService.OpenOn(data, requestId, { version = version, epic = epic, legendary = legendary, cost = costSeen }, self.pools[box.Id], function()
 				return rng:NextNumber()
-			end, os.time(), box)
+			end, os.time(), box, boughtOk)
 		end)
 	end
 	if result then

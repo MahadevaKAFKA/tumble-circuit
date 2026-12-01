@@ -164,7 +164,7 @@ function Shop.new(deps)
 	-- tab row: five storefront sections, then CASES (distinct: yellow, earned Coins), OWNED
 	self.sectionButtons = {}
 	local x = 16
-	for _, sec in ipairs(ShopConfig.Sections) do
+	for _, sec in ipairs(ShopConfig.VisibleSections(os.time())) do -- COIN PACKS only when switched on
 		local label = ShopConfig.SectionLabels[sec]
 		local w = math.max(84, #label * 9 + 18)
 		local b = UIKit.button(panel, { Name = "ShopTab", Position = UDim2.fromOffset(x, 68), Size = UDim2.fromOffset(w, 34), Text = label, TextScaled = false, TextSize = 13 }, palette.White)
@@ -379,7 +379,8 @@ function Shop:_offersShown()
 	local out = {}
 	for _, offer in ipairs(ShopConfig.InSection(self.section, os.time())) do
 		local st = self:_stateFor(offer)
-		if not self.ownedOnly or st.owned then
+		-- Coin packs: only where the server says this player may buy them (policy + flags)
+		if (not self.ownedOnly or st.owned) and (not offer.consumable or self.server.coinPacks == true) then
 			out[#out + 1] = offer
 		end
 	end
@@ -436,6 +437,7 @@ function Shop:_ctx(offer)
 		price = price == "pending" and nil or price,
 		paid = self.server.paid == true,
 		preview = self.server.preview == true,
+		consumable = offer.consumable == true,
 	}
 end
 

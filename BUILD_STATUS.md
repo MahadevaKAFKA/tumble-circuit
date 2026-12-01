@@ -18,6 +18,24 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-01 — Release push 4: transactions and release readiness (v46, private)
+
+- **Daily login streak**: 7-day track (20 / 25 / 30 / 35 / 40 / 50 / 100 Coins, ~300 a week),
+  claimed automatically a few seconds after joining (and at UTC midnight mid-session); day 7
+  unlocks the **Seven-Day Spark** trail once (earned only). Missing a day restarts at day 1.
+  DAILY card with tiles, a popping today tile and a rising +Coins counter; MORE > DAILY reopens
+  it. EconomyModel now counts login Coins.
+- **Coin packs** (400 / 900 / 2,000 / 4,500 Coins), **built and OFF**. Bought Coins are kept
+  apart (`data.coinsBought`, Wallet.lua): never for ability unlocks; for cases only where
+  PolicyService allows paid random items (fail closed). Hidden from players who couldn't use them.
+- **One-time hub tips** (GARAGE, daily streak, cases, invite, challenge, ranked), one at a time,
+  never while racing, 75 s apart, stored server-side (schema v8 `hintsSeen`).
+- **INVITE** in MORE: Roblox's own friend-invite prompt (nothing rewarded for inviting).
+- **docs/RELEASE_CHECKLIST.md**: everything left for launch (play-test list, store page, icon /
+  thumbnails, questionnaire, passes / products table with keys, Coin pack decision, going public).
+- Schema v8, protocol v19 (RequestHintSeen). Checks: 1078 offline (new LiveOps.spec, 44).
+  **Implemented, untested** on a device.
+
 ## 2026-12-01 — Release push 3: effects and skins (v45, private)
 
 - **8 new skins in the capsule pool**, 7 of them **animated on screen** (colour only; size, grip and

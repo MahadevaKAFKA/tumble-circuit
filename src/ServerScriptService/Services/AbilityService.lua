@@ -36,6 +36,7 @@ local Protocol = require(Shared:WaitForChild("Protocol"))
 local RaceConfig = require(Shared:WaitForChild("RaceConfig"))
 local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local Utility = require(Shared:WaitForChild("Utility"))
+local Wallet = require(Shared:WaitForChild("Wallet"))
 local SkillRules = require(script.Parent:WaitForChild("SkillRules"))
 local AbilityRules = require(script.Parent:WaitForChild("AbilityRules"))
 local RouteTracker = require(Shared:WaitForChild("RouteTracker"))
@@ -368,7 +369,8 @@ function AbilityService:TryUnlock(player, id)
 		for _, owned in ipairs(data.ownedAbilityIds) do
 			set[owned] = true
 		end
-		local ok, how, detail = AbilityConfig.UnlockState(id, set, data.level, data.coins)
+		-- release push 4: earned Coins only (Coins bought in a Coin pack never buy gameplay)
+		local ok, how, detail = AbilityConfig.UnlockState(id, set, data.level, Wallet.Earned(data))
 		if not ok then
 			message = detail
 			return
@@ -378,7 +380,7 @@ function AbilityService:TryUnlock(player, id)
 			return
 		end
 		if how == "Coins" then
-			data.coins = data.coins - def.Unlock.Coins -- checked >= cost inside the same mutation
+			Wallet.Spend(data, def.Unlock.Coins, "Ability") -- checked >= cost inside the same mutation
 		end
 		table.insert(data.ownedAbilityIds, id)
 		granted = true

@@ -71,7 +71,8 @@
 
 local RoundProtocol = {}
 
-RoundProtocol.Version = 18 -- v18 (2026-12-01 release push): ModeEvent (knockout cuts), snapshot raceMode / nextMode / teams
+RoundProtocol.Version = 19 -- v19 (2026-12-01 release push 4): RequestHintSeen(id); ProgressionNotice kind "Daily"
+-- v18 (2026-12-01 release push): ModeEvent (knockout cuts), snapshot raceMode / nextMode / teams
 -- v17 (2026-11-27 shop brief): RequestShopPurchase(sku), RequestShopPreviewReset
 -- v16 (2026-11-26 ranked/challenges): RequestRankedOptIn/RankState, RequestChallenge/ChallengeState
 -- v15: v15 (2026-11-26 economy): Milestone quest claims, RequestOpenCapsule + price seen (v14: RequestCapsuleSeen)
@@ -154,6 +155,8 @@ RoundProtocol.Remotes = {
 	-- labelled no-Robux preview grant). Reset clears the owner's preview grants.
 	RequestShopPurchase = { Direction = "ClientToServer", Args = { { type = "string", maxLength = 40 } }, MinInterval = 0.8 },
 	RequestShopPreviewReset = { Direction = "ClientToServer", Args = {}, MinInterval = 2 },
+	-- v19: a one-time hub tip was shown (Onboarding ids only; the server ignores anything else)
+	RequestHintSeen = { Direction = "ClientToServer", Args = { { type = "string", maxLength = 24 } }, MinInterval = 1 },
 }
 
 RoundProtocol.States = {

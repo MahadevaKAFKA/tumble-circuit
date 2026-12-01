@@ -5,6 +5,7 @@ ok    src/ReplicatedStorage/Shared/CapsuleOdds.lua
 ok    src/ReplicatedStorage/Shared/Catalog.lua
 ok    src/ReplicatedStorage/Shared/ChallengeConfig.lua
 ok    src/ReplicatedStorage/Shared/CupConfig.lua
+ok    src/ReplicatedStorage/Shared/DailyRewards.lua
 ok    src/ReplicatedStorage/Shared/Dressing.lua
 ok    src/ReplicatedStorage/Shared/EconomyModel.lua
 ok    src/ReplicatedStorage/Shared/EnvironmentProfiles.lua
@@ -15,6 +16,7 @@ ok    src/ReplicatedStorage/Shared/MapRegistry.lua
 ok    src/ReplicatedStorage/Shared/MarbleLook.lua
 ok    src/ReplicatedStorage/Shared/MarbleMotorController.lua
 ok    src/ReplicatedStorage/Shared/MotionFeel.lua
+ok    src/ReplicatedStorage/Shared/Onboarding.lua
 ok    src/ReplicatedStorage/Shared/PhysicsConfig.lua
 ok    src/ReplicatedStorage/Shared/PlayerDataSchema.lua
 ok    src/ReplicatedStorage/Shared/ProgressionConfig.lua
@@ -32,6 +34,7 @@ ok    src/ReplicatedStorage/Shared/TimeTrialRules.lua
 ok    src/ReplicatedStorage/Shared/TrackDefinitions.lua
 ok    src/ReplicatedStorage/Shared/Utility.lua
 ok    src/ReplicatedStorage/Shared/VisualProfiles.lua
+ok    src/ReplicatedStorage/Shared/Wallet.lua
 ok    src/ServerScriptService/ServerBootstrap.server.lua
 ok    src/ServerScriptService/Services/AbilityRules.lua
 ok    src/ServerScriptService/Services/AbilityService.lua
@@ -51,6 +54,7 @@ ok    src/ServerScriptService/Services/HazardService.lua
 ok    src/ServerScriptService/Services/HubRules.lua
 ok    src/ServerScriptService/Services/HubService.lua
 ok    src/ServerScriptService/Services/LeaderboardService.lua
+ok    src/ServerScriptService/Services/LiveOpsService.lua
 ok    src/ServerScriptService/Services/MapLoader.lua
 ok    src/ServerScriptService/Services/MapVoteRules.lua
 ok    src/ServerScriptService/Services/MarbleCharacterService.lua
@@ -94,6 +98,7 @@ ok    src/StarterPlayer/StarterPlayerScripts/Controllers/HubMenusController.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/InputController.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/ItemSwatch.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/LabController.lua
+ok    src/StarterPlayer/StarterPlayerScripts/Controllers/LiveOpsController.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/MapSelectController.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/MarbleReadability.lua
 ok    src/StarterPlayer/StarterPlayerScripts/Controllers/MatchUIController.lua
@@ -137,6 +142,7 @@ ok    src/Tests/Unit/FreeLook.spec.lua
 ok    src/Tests/Unit/HazardReset.spec.lua
 ok    src/Tests/Unit/HubFreeRoam.spec.lua
 ok    src/Tests/Unit/HubLifecycle.spec.lua
+ok    src/Tests/Unit/LiveOps.spec.lua
 ok    src/Tests/Unit/MapRegistry.spec.lua
 ok    src/Tests/Unit/MapSelection.spec.lua
 ok    src/Tests/Unit/MicroSkill.spec.lua
@@ -166,8 +172,8 @@ ok    tools/offline/run_tests.lua
 
 -- Boot smoke (main chunks, proxy Roblox APIs) --
 PRINT	[Track] challenge drop_shaft built (785 studs, 3 gates)
-PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 386.9 ms
-PRINT	[TumbleCircuit] server ready (A6.0, protocol v18)
+PRINT	[Track] built 3 maps (9587 parts; active NeonFoundry_A4, 2963 studs, 10 checkpoints) + 3 hubs (748 parts) in 360.9 ms
+PRINT	[TumbleCircuit] server ready (A6.0, protocol v19)
 PASS  ServerScriptService/ServerBootstrap.server main chunk completes
 PRINT	[TumbleCircuit] client ready (A6.0)
 PASS  StarterPlayer/StarterPlayerScripts/ClientBootstrap.client main chunk completes
@@ -545,7 +551,7 @@ PASS  Bounce Burst: one bounded upward bounce on the next hit, only once
 -- B3 progression specs --
 PASS  43 marbles (35 + 8 release-push skins): 12 Common / 12 Rare / 10 Epic / 6 Legendary / 3 Mythic
 PASS  16 trails, 11 finish bursts, 8 emotes (release push added 4 trails + 3 bursts)
-PASS  exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium + 6 Ranked tier bursts, nothing else
+PASS  exclusives: 3 Founder + 3 Season 1 premium + 2 launch animations + 1 mastery reward + the shop brief's 4 launch-catalog items + 2 free starter plate/podium + 6 Ranked tier bursts + 1 daily-streak trail, nothing else
 PASS  ids are stable lowercase slugs (not display names), <= 40 chars
 PASS  starters and defaults exist (Cobalt, Dust, Confetti, 3 emotes)
 PASS  level rewards every 5 levels (5..50), all real items
@@ -965,12 +971,12 @@ PASS  cases are materially less frequent than before (30-day Skin cases < 60% of
 PASS  paid random gate: PolicyService error / missing field / restricted account -> no
 PASS  paid random gate: even an eligible account gets nothing while the build flag is off
 PASS  paid random cases stay OFF (no flag on, no product listed)
-info  economy model Active day 1: 450 Coins -> Starter 1 / Skin 0 / Trail 0 / Apex 0
-info  economy model Active day 7: 5150 Coins -> Starter 20 / Skin 7 / Trail 9 / Apex 3
-info  economy model Active day 30: 19450 Coins -> Starter 77 / Skin 29 / Trail 35 / Apex 14
-info  economy model Casual day 1: 350 Coins -> Starter 1 / Skin 0 / Trail 0 / Apex 0
-info  economy model Casual day 7: 2650 Coins -> Starter 10 / Skin 4 / Trail 4 / Apex 2
-info  economy model Casual day 30: 11050 Coins -> Starter 44 / Skin 17 / Trail 20 / Apex 8
+info  economy model Active day 1: 470 Coins -> Starter 1 / Skin 0 / Trail 0 / Apex 0
+info  economy model Active day 7: 5450 Coins -> Starter 21 / Skin 8 / Trail 9 / Apex 4
+info  economy model Active day 30: 20695 Coins -> Starter 82 / Skin 31 / Trail 37 / Apex 15
+info  economy model Casual day 1: 370 Coins -> Starter 1 / Skin 0 / Trail 0 / Apex 0
+info  economy model Casual day 7: 2800 Coins -> Starter 11 / Skin 4 / Trail 5 / Apex 2
+info  economy model Casual day 30: 11620 Coins -> Starter 46 / Skin 17 / Trail 21 / Apex 8
 
 -- A5 persistence specs --
 PASS  defaults are deterministic
@@ -1315,4 +1321,50 @@ PASS  contact sparks: local only, Reduced Motion / Low off, with a cooldown
 PASS  MarbleLook tags animated parts with TC_Anim / TC_Index / TC_BaseColor
 PASS  only your own win plays the victory rain (Reduced Motion passed through)
 
-1034 passed, 0 failed (+ 0 syntax failures)
+-- Live ops specs (daily streak, Coin packs + wallet, tips, invites) --
+PASS  first claim: day 1, +20 Coins, streak 1
+PASS  a second claim the same day pays nothing
+PASS  the next day continues: day 2, +25
+PASS  missing a day restarts at day 1 (reset flagged), best keeps 2
+PASS  7 days in a row: 300 Coins, day 7 brings the Seven-Day Spark trail
+PASS  day 8 starts the next week at day 1 without breaking the streak (streak 8)
+PASS  the second day 7 pays Coins only (the trail is already owned)
+PASS  calendar: days 1-2 claimed, day 3 today, 4-7 ahead
+PASS  calendar after today's claim: day 3 shows claimed, nothing is 'Today'
+PASS  sanitize: negative / NaN / wrong types become 0
+PASS  UTC day index
+PASS  ClaimOn: +20 earned Coins (bought Coins untouched), streak saved on the profile
+PASS  ClaimOn day 7: the trail is added to owned once
+PASS  the streak trail is earned only (Daily exclusive, never in a case)
+PASS  a Coin pack adds 900 Coins, all marked bought
+PASS  ability unlocks see earned Coins only (100 of 1000)
+PASS  cases where paid random items are NOT allowed: earned Coins only
+PASS  cases where allowed: bought Coins are spent first (650 of the 900)
+PASS  bought never exceeds the balance (corrupt data clamps)
+PASS  negative / non-number costs are refused
+PASS  a case with only bought Coins, policy NOT allowing paid random items: refused, nothing spent
+PASS  the same case where allowed: opens and spends the bought Coins
+PASS  ability unlocks check and spend earned Coins only (Wallet)
+PASS  4 Coin packs, consumable Developer Products with a Coins amount and no items
+PASS  Coin packs are unlisted while Flags.CoinPacks is off (the default)
+PASS  no empty COIN PACKS tab while they're off
+PASS  Coin packs never get a no-Robux owner preview
+PASS  Coin pack prices are proposals only (PREVIEW data, no live ids)
+PASS  a Coin pack receipt adds 900 bought Coins once (replays are duplicates)
+PASS  Coin packs need the flag, paid offers on AND PolicyService allowing paid random items
+PASS  schema v8
+PASS  v7 -> v8: bought Coins clamp to the balance, streak kept (best >= streak), unknown / duplicate tips dropped
+PASS  older profiles get an empty streak, 0 bought Coins, no tips seen
+PASS  no tip before the first race
+PASS  after the first race: GARAGE first, then the daily streak
+PASS  each tip once, in order: garage, daily, case, invite, challenge, ranked
+PASS  the server records valid ids once and ignores unknown ones
+PASS  the CASE tip appears exactly at the Starter case price
+PASS  economy model counts login Coins: 300 / week every day, less when the streak breaks
+PASS  day 7 tile: 'DAY 7' / '+100' / '+ TRAIL' (just COINS once owned)
+PASS  header: 'DAY 3 OF 7 · STREAK 10 · BEST 12'; best hidden when it equals the streak
+PASS  tips wait 10 s after joining, 75 s between tips, never while racing or with a card open
+PASS  INVITE uses Roblox's own prompt after CanSendGameInviteAsync, and rewards nothing
+PASS  the loadout's unlock buttons see earned Coins only
+
+1078 passed, 0 failed (+ 0 syntax failures)

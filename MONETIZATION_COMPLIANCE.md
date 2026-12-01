@@ -32,7 +32,19 @@ code path at all. The free competitive game never depends on the shop.
 - [ ] Confirm that nothing sold affects speed, abilities, rewards, XP or matchmaking (it doesn't
       in code: catalog items are visual only, `MarbleLook` never changes ball physics).
 
-## Paid random capsules — not built
+## Coin packs (2026-12-01, built, OFF)
+Four consumable Developer Products (400 / 900 / 2,000 / 4,500 Coins), unlisted until the owner
+sets `ShopConfig.Flags.CoinPacks`, `ShopConfig.Flags.PaidOffers` and `ENABLE_PAID_CAPSULES`.
+Bought Coins are tracked in `data.coinsBought` (`Wallet.lua`):
+- never usable for ability unlocks (gameplay) — earned Coins only;
+- usable for cases only when `ProductService:PaidRandomAllowedFor(player)` (PolicyService
+  `ArePaidRandomItemsRestricted == false` AND the flag), failing closed; otherwise a case
+  spends earned Coins only and says so;
+- the pack is not shown at all to a player who couldn't use it;
+- receipts go through the same journal (a replay is a duplicate, granted once);
+- no no-Robux owner preview for packs (nothing to reset).
+
+## Paid random capsules — not built (directly)
 If ever wanted, it needs: a separate owner decision with legal/policy review, new Developer
 Products, PolicyService `ArePaidRandomItemsRestricted` checked on client AND server (fail
 closed), the same `CapsuleOdds` shown before purchase including sequential pity for multi-draws,

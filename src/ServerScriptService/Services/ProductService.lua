@@ -43,6 +43,7 @@ local RoundProtocol = require(Shared:WaitForChild("RoundProtocol"))
 local SeasonConfig = require(Shared:WaitForChild("SeasonConfig"))
 local ShopConfig = require(Shared:WaitForChild("ShopConfig"))
 local Utility = require(Shared:WaitForChild("Utility"))
+local Wallet = require(Shared:WaitForChild("Wallet"))
 
 local ProductService = {}
 ProductService.__index = ProductService
@@ -174,6 +175,9 @@ function ProductService.GrantOn(data, offer, purchaseId)
 	if offer.entitlement then
 		p.entitlements[offer.entitlement] = true
 	end
+	if type(offer.coins) == "number" and offer.coins > 0 then
+		Wallet.AddBought(data, offer.coins) -- release push 4: tracked apart from earned Coins
+	end
 	table.insert(p.journal, 1, purchaseId)
 	while #p.journal > ProductService.JournalSize do
 		table.remove(p.journal)
@@ -247,10 +251,13 @@ function ProductService:ProcessReceipt(receipt)
 		if self.cosmetics then
 			self.cosmetics:SendState(player)
 		end
-		self.remotes.ProgressionNotice:FireClient(player, { kind = "Purchase", text = "Thanks! " .. offer.label .. " is yours." })
+		self.remotes.ProgressionNotice:FireClient(player, { kind = "Purchase", text = offer.coins and string.format("Thanks! +%d Coins for cases.", offer.coins) or ("Thanks! " .. offer.label .. " is yours.") })
 		if self.telemetry then
 			self.telemetry:Event(player, "shop_purchase", { sku = offer.sku })
 			self.telemetry:Event(player, "purchase_confirmed", { sku = offer.sku })
+			if offer.coins then
+				self.telemetry:Economy(player, "Source", "Coins", offer.coins, profile.data.coins, "CoinPack:" .. offer.sku)
+			end
 		end
 		self:_clearPending(player, offer.sku)
 		self:SendState(player, { sku = offer.sku, items = offer.grants })
@@ -309,6 +316,16 @@ function ProductService.PaidRandomAllowed(ok, info, flag)
 	return flag == true and not restricted
 end
 
+-- release push 4: may this player buy / use bought Coins for cases? (policy checked on join)
+function ProductService:PaidRandomAllowedFor(player)
+	local p = self.policy[player]
+	return p ~= nil and p.paidRandomAllowed == true
+end
+
+function ProductService:CoinPacksFor(player)
+	return self.flags.CoinPacks == true and self.flags.PaidOffers == true and self:PaidRandomAllowedFor(player)
+end
+
 function ProductService:CheckPolicy(player)
 	local ok, info = pcall(function()
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
@@ -344,7 +361,7 @@ function ProductService:SendState(player, receipt, cancelled)
 			owned = profile ~= nil and own.all,
 			ownedCount = own.owned,
 			total = own.total,
-			listed = ShopConfig.Listed(offer, now),
+			listed = ShopConfig.Listed(offer, now, self.flags),
 			pending = pending[offer.sku] ~= nil,
 		}
 	end
@@ -353,7 +370,9 @@ function ProductService:SendState(player, receipt, cancelled)
 		offers = offers,
 		premiumClaimed = profile and profile.data.purchases.premiumClaimed or {},
 		seasonId = season and season.id or nil,
-		paidRandomAllowed = false,
+		paidRandomAllowed = self:PaidRandomAllowedFor(player),
+		coinPacks = self:CoinPacksFor(player),
+		coinsBought = profile and Wallet.Bought(profile.data) or 0,
 		saveOk = profile ~= nil and profile.status ~= "Unavailable" and profile.status ~= "ReadOnly",
 		storefront = self.flags.Storefront == true,
 		paid = self.flags.PaidOffers == true,
@@ -386,8 +405,11 @@ end
 -- The client asked to buy `sku` (a button press; never automatic). Returns a result word.
 function ProductService:RequestPurchase(player, sku)
 	local offer = ShopConfig.BySku[sku]
-	if not offer or not self.flags.Storefront or not ShopConfig.Listed(offer, self.clock()) then
+	if not offer or not self.flags.Storefront or not ShopConfig.Listed(offer, self.clock(), self.flags) then
 		return self:_fail(player, sku, "unlisted", "That offer isn't available")
+	end
+	if offer.consumable and not self:CoinPacksFor(player) then
+		return self:_fail(player, sku, "unlisted", "Coin packs aren't available here")
 	end
 	local profile = self.data:GetProfile(player)
 	if not profile or profile.status == "Loading" or profile.status == "Unavailable" or profile.status == "ReadOnly" then

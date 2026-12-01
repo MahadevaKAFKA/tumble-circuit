@@ -38,12 +38,19 @@ ShopConfig.Offers = {
 	{ sku = "reactor_glass", kind = "GamePass", idKey = "ReactorGlass", grants = { "reactor_glass" }, label = "Reactor Glass", category = "Marble", section = "Marble", term = "Permanent", featured = true, blurb = "A dark blue glass shell around an amber core. Same size, grip and collision as every marble." },
 	{ sku = "afterburn_ribbon", kind = "GamePass", idKey = "AfterburnRibbon", grants = { "trail_afterburn" }, label = "Afterburn Ribbon", category = "Trail", section = "Trails", term = "Permanent", featured = true, blurb = "Thin orange twin ribbons that lengthen with your speed (speed itself never changes)." },
 	{ sku = "victory_pulse", kind = "GamePass", idKey = "VictoryPulse", grants = { "podium_victory_pulse" }, label = "Victory Pulse", category = "Podium", section = "Celebrations", term = "Permanent", featured = true, blurb = "When you win, a brief gold ring frames your marble on the results podium." },
+	-- release push 4: Coin packs (consumable Developer Products). Bought Coins are tracked apart
+	-- (Wallet.lua): never for ability unlocks; for cases only where PolicyService allows paid
+	-- random items. Unlisted until Flags.CoinPacks and ENABLE_PAID_CAPSULES are both on.
+	{ sku = "coins_pouch", kind = "DevProduct", idKey = "CoinsPouch", grants = {}, coins = 400, consumable = true, label = "400 Coins", category = "Coins", section = "Coins", term = "Coins", blurb = "A pouch of Coins for cases. Not usable for ability unlocks." },
+	{ sku = "coins_crate", kind = "DevProduct", idKey = "CoinsCrate", grants = {}, coins = 900, consumable = true, label = "900 Coins", category = "Coins", section = "Coins", term = "Coins", blurb = "A crate of Coins for cases. Not usable for ability unlocks." },
+	{ sku = "coins_vault", kind = "DevProduct", idKey = "CoinsVault", grants = {}, coins = 2000, consumable = true, label = "2,000 Coins", category = "Coins", section = "Coins", term = "Coins", blurb = "A vault of Coins for cases. Not usable for ability unlocks." },
+	{ sku = "coins_treasury", kind = "DevProduct", idKey = "CoinsTreasury", grants = {}, coins = 4500, consumable = true, label = "4,500 Coins", category = "Coins", section = "Coins", term = "Coins", blurb = "A treasury of Coins for cases. Not usable for ability unlocks." },
 	{ sku = "pit_crew_pack", kind = "GamePass", idKey = "PitCrewPack", grants = { "reactor_glass", "trail_afterburn", "plate_gridline" }, contains = { "reactor_glass", "afterburn_ribbon", "gridline" }, label = "Pit Crew Pack", category = "Pack", section = "Featured", term = "Permanent", featured = true, blurb = "Reactor Glass + Afterburn Ribbon + Gridline, as one fixed offer." },
 }
 
 -- 2026-11-27: storefront sections (Cases stay a separate tab, visibly distinct)
-ShopConfig.Sections = { "Featured", "Marble", "Trails", "Celebrations", "Profile" }
-ShopConfig.SectionLabels = { Featured = "FEATURED", Marble = "MARBLE", Trails = "TRAILS", Celebrations = "CELEBRATIONS", Profile = "DRIVER PROFILE" }
+ShopConfig.Sections = { "Featured", "Marble", "Trails", "Celebrations", "Profile", "Coins" }
+ShopConfig.SectionLabels = { Featured = "FEATURED", Marble = "MARBLE", Trails = "TRAILS", Celebrations = "CELEBRATIONS", Profile = "DRIVER PROFILE", Coins = "COIN PACKS" }
 local SECTION_FOR_CATEGORY = { Marble = "Marble", Launch = "Marble", Trail = "Trails", Burst = "Celebrations", Emote = "Celebrations", Podium = "Celebrations", Plate = "Profile", Pack = "Featured", Season = "Featured" }
 
 -- Feature flags. PaidOffers stays false until the owner approves real prices and activation;
@@ -54,11 +61,12 @@ ShopConfig.Flags = {
 	Storefront = true,
 	PaidOffers = false,
 	OwnerPreview = true,
+	CoinPacks = false, -- release push 4: Coin packs (also needs ENABLE_PAID_CAPSULES + policy)
 }
 
 -- Proposed base Robux numbers from the owner's brief (hypotheses). Shown ONLY as "PREVIEW ·
 -- proposed N" until the live marketplace price can be read for the player.
-ShopConfig.PreviewTestData = { gridline = 39, reactor_glass = 79, afterburn_ribbon = 79, victory_pulse = 99, pit_crew_pack = 149 }
+ShopConfig.PreviewTestData = { gridline = 39, reactor_glass = 79, afterburn_ribbon = 79, victory_pulse = 99, pit_crew_pack = 149, coins_pouch = 49, coins_crate = 99, coins_vault = 199, coins_treasury = 399 }
 
 -- Catalog slots for future cosmetics: designed, not built, never listed (docs/SHOP.md).
 ShopConfig.FutureSlots = {
@@ -106,8 +114,11 @@ end
 
 -- Listed in the storefront now? (Live, inside optional start / end times). Retired / hidden
 -- offers are never listed, but their items stay owned and equipable.
-function ShopConfig.Listed(offer, now)
+function ShopConfig.Listed(offer, now, flags)
 	if not offer or offer.availability ~= "Live" then
+		return false
+	end
+	if offer.consumable and not (flags or ShopConfig.Flags).CoinPacks then
 		return false
 	end
 	if offer.startsAt and now < offer.startsAt then
@@ -119,11 +130,22 @@ function ShopConfig.Listed(offer, now)
 	return true
 end
 
+-- Sections that have something listed (an empty COINS tab is never shown)
+function ShopConfig.VisibleSections(now, flags)
+	local out = {}
+	for _, section in ipairs(ShopConfig.Sections) do
+		if #ShopConfig.InSection(section, now, flags) > 0 then
+			out[#out + 1] = section
+		end
+	end
+	return out
+end
+
 -- Offers shown in a section (Featured = featured flag or section Featured)
-function ShopConfig.InSection(section, now)
+function ShopConfig.InSection(section, now, flags)
 	local out = {}
 	for _, offer in ipairs(ShopConfig.Offers) do
-		if ShopConfig.Listed(offer, now or 0) and (offer.section == section or (section == "Featured" and offer.featured)) then
+		if ShopConfig.Listed(offer, now or 0, flags) and (offer.section == section or (section == "Featured" and offer.featured)) then
 			out[#out + 1] = offer
 		end
 	end
@@ -209,8 +231,8 @@ function ShopConfig.Checkout(ctx)
 		end
 		return "Buy", true
 	end
-	if ctx.preview then
-		return "Preview", true
+	if ctx.preview and not ctx.consumable then
+		return "Preview", true -- Coin packs have no no-Robux preview
 	end
 	return "NotOnSale", false
 end

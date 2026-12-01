@@ -13,6 +13,7 @@
 
 local CapsuleOdds = require(script.Parent:WaitForChild("CapsuleOdds"))
 local QuestConfig = require(script.Parent:WaitForChild("QuestConfig"))
+local DailyRewards = require(script.Parent:WaitForChild("DailyRewards"))
 
 local EconomyModel = {}
 
@@ -29,6 +30,7 @@ end
 -- milestones reached by day N (assumed)
 EconomyModel.Patterns = {
 	Active = {
+		loginRun = 1000, -- release push: claims the login reward every day
 		dailies = 3,
 		weeklies = 4,
 		milestones = {
@@ -38,6 +40,7 @@ EconomyModel.Patterns = {
 		},
 	},
 	Casual = {
+		loginRun = 3, -- three days in a row, then misses one (the streak restarts)
 		dailies = 2,
 		weeklies = 2,
 		milestones = {
@@ -63,7 +66,8 @@ function EconomyModel.CoinsBy(patternName, day)
 	else
 		ms = milestoneCoins(reached or {})
 	end
-	return daily + weekly + ms
+	local login = DailyRewards.CoinsOver(day, p.loginRun or 0)
+	return daily + weekly + ms + login
 end
 
 -- the v31 economy (race Coins on), same day counts

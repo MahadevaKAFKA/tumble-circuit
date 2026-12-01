@@ -52,6 +52,10 @@ Nothing in the game needs it. Every offer stays "Not on sale yet" until you do t
 5. A new season needs a NEW premium product (`SeasonPremium_S2` …) — the S1 product never
    unlocks later seasons.
 
-## D. Never (not in this build, and not without a separate, informed decision)
-- `ENABLE_PAID_CAPSULES` stays `false`. There is no paid random code in the game at all.
-- No selling Coins or Shards for Robux, no trading, no cash-out.
+## D. Never without a separate, informed decision
+- `ENABLE_PAID_CAPSULES` stays `false`. 2026-12-01: Coin packs exist in code but are OFF
+  (`ShopConfig.Flags.CoinPacks = false`). Turning them on is exactly that separate decision:
+  bought Coins can then open cases where Roblox's PolicyService allows paid random items, never
+  ability unlocks. See docs/RELEASE_CHECKLIST.md section 4.
+- No selling Shards, no trading, no cash-out.
+- The full launch list is in docs/RELEASE_CHECKLIST.md.

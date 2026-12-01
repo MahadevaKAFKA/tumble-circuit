@@ -141,6 +141,14 @@ modules.RoundServicePure = H.module("ServerScriptService/Services/RoundService")
 H.stubServices = {}
 modules.AbilityPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/AbilityController")
 modules.VFXPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/VFXController")
+-- release push 4: daily streak, wallet, tips
+modules.DailyRewards = H.module("ReplicatedStorage/Shared/DailyRewards")
+modules.Wallet = H.module("ReplicatedStorage/Shared/Wallet")
+modules.Onboarding = H.module("ReplicatedStorage/Shared/Onboarding")
+H.stubServices = { Players = {} }
+modules.LiveOpsService = H.module("ServerScriptService/Services/LiveOpsService")
+H.stubServices = { Players = {}, SocialService = {}, RunService = {}, TweenService = {}, UserInputService = {} }
+modules.LiveOpsPure = H.module("StarterPlayer/StarterPlayerScripts/Controllers/LiveOpsController")
 H.stubServices = {}
 
 -- A5 UI text scan: every string literal in client code (comments stripped).
@@ -338,6 +346,7 @@ local suites = {
 	{ "Shop specs (launch catalog, bundles, checkout, preview, verification)", root .. "/src/Tests/Unit/Shop.spec.lua" },
 	{ "Mode specs (Classic / Sprint / Knockout / Team Race)", root .. "/src/Tests/Unit/Modes.spec.lua" },
 	{ "Effects specs (animated skins, bursts, overtakes, victory)", root .. "/src/Tests/Unit/Effects.spec.lua" },
+	{ "Live ops specs (daily streak, Coin packs + wallet, tips, invites)", root .. "/src/Tests/Unit/LiveOps.spec.lua" },
 }
 local passed, failed = 0, 0
 -- Boot smoke (2026-11-26): both bootstrap main chunks run end to end against proxy Roblox APIs

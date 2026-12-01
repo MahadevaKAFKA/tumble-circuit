@@ -426,9 +426,13 @@ end }))
 local challenge = maid:Give(require(Controllers:WaitForChild("ChallengeController")).new({ remotes = remote, toast = function(text, seconds)
 	hud:Toast(text, seconds)
 end }))
+-- release push 4: daily streak card, one-time hub tips, INVITE (wires its own remotes)
+maid:Give(require(Controllers:WaitForChild("LiveOpsController")).new({ remotes = remote, toast = function(text, seconds)
+	hud:Toast(text, seconds)
+end }))
 if not GameConfig.UI.LegacyHud then
 	-- v2 hub (owner feedback 2026-11-26): profile chip + PLAY card top right, icon dock bottom
-	matchUi:UseDockLayout({ buttons = { modes.trialButton, modes.partyButton, rank.openButton, challenge.openButton }, emotes = social.emoteBar })
+	matchUi:UseDockLayout({ buttons = { modes.trialButton, modes.partyButton, rank.openButton, challenge.openButton, require(Controllers:WaitForChild("LiveOpsController")).Current.dailyButton, require(Controllers:WaitForChild("LiveOpsController")).Current.inviteButton }, emotes = social.emoteBar })
 	modes:SetCardMode(true)
 	raceHud:UseStrip()
 end
@@ -1014,7 +1018,7 @@ maid:Give(remote.ProfileState.OnClientEvent:Connect(function(p)
 	end
 	profileState = p
 	matchUi:ApplyProfile(p)
-	loadout:SetProfile(p.level, p.coins) -- B2: unlock buttons know your level and Coins
+	loadout:SetProfile(p.level, (p.coins or 0) - (p.coinsBought or 0)) -- B2: level + EARNED Coins (bought Coins never unlock abilities)
 	results:ApplyProfile(p)
 	settings:ApplyServer(p.settings)
 end))

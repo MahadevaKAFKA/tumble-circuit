@@ -201,6 +201,8 @@ add("Burst", "burst_rank_elite", "Elite Detonation", "Mythic", { Exclusive = "Ra
 add("Trail", "trail_founder_gold", "Founder Gold", "Legendary", { Colors = { rgb(255, 230, 150), rgb(255, 170, 40) }, Profile = "Twin", Exclusive = "Founder" })
 -- 2026-11-26 challenges brief: map mastery reward (earned once; never sold, never in a case)
 add("Trail", "trail_foundry_exhaust", "Foundry Exhaust", "Epic", { Colors = { rgb(255, 150, 60), rgb(90, 110, 160) }, Profile = "Wide", Exclusive = "Mastery" })
+-- release push: day 7 of the daily login streak (earned once; never sold, never in a case)
+add("Trail", "trail_streak_spark", "Seven-Day Spark", "Epic", { Colors = { rgb(255, 212, 90), rgb(110, 231, 186) }, Profile = "Twin", Exclusive = "Daily" })
 add("Emote", "emote_founder_wave", "Founder wave!", "Legendary", { Icon = "*", Exclusive = "Founder" })
 add("Emote", "emote_founder_salute", "Salute!", "Legendary", { Icon = "^", Exclusive = "Founder" })
 -- D: Season 1 premium lane (season-keyed purchase; only claimable during Season 1)
@@ -245,6 +247,8 @@ function Catalog.HowToEarn(id)
 		return "Direct purchase in SHOP (optional; not on sale yet)"
 	elseif item and item.Exclusive == "Starter" then
 		return "Owned by everyone"
+	elseif item and item.Exclusive == "Daily" then
+		return "Day 7 of the daily login streak"
 	elseif item and item.Exclusive == "Ranked" then
 		return "Reach " .. string.gsub(item.Name, " Detonation", "") .. " in Ranked (Season 1)"
 	elseif item and item.Exclusive then

@@ -39,6 +39,12 @@ return {
 		-- SeasonPremium_S1 = <id>, -- season-keyed: only Season 1's premium lane
 		-- LaunchSpringSnap = <id>, -- 2026-11-26 launch animations
 		-- LaunchAfterimage = <id>,
+		-- release push 4: Coin packs (consumable; also needs ShopConfig.Flags.CoinPacks and
+		-- ENABLE_PAID_CAPSULES below - see docs/RELEASE_CHECKLIST.md)
+		-- CoinsPouch = <id>,
+		-- CoinsCrate = <id>,
+		-- CoinsVault = <id>,
+		-- CoinsTreasury = <id>,
 	},
 	-- D: Founder's Style Pack (a permanent Game Pass)
 	GamePasses = {
@@ -51,8 +57,9 @@ return {
 		-- VictoryPulse = <id>,
 		-- PitCrewPack = <id>,
 	},
-	-- D2: paid random capsules. OFF. Changing this needs the owner's explicit, informed decision
-	-- AND code that does not exist in this build (there is no paid capsule route at all).
+	-- D2: paid random capsules. OFF. Changing this needs the owner's explicit, informed decision.
+	-- Release push 4: the only paid route to a case is Coins bought in a Coin pack, and only
+	-- where Roblox's PolicyService allows paid random items for that player (Wallet.lua).
 	ENABLE_PAID_CAPSULES = false,
 	-- Keys the code may ask for. Tests check that anything you fill in is well-formed.
 	KnownSoundKeys = { "RunStart", "Finish", "BumperKick", "Respawn", "UIClick", "Checkpoint", "Roll", "Boost", "Shield", "Land" },

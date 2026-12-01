@@ -34,8 +34,9 @@ passes, owner preview).
    top-100 board, tiered season-reward finish explosions.
 3. **Effects and skins** (v45): animated marble skins (Hue / Rainbow / Pulse / Flicker / Twinkle),
    4 trails, 3 bursts with shockwave rings, overtake pops, a victory rain, contact sparks.
-4. **Transactions and release readiness**: Coin packs, daily login rewards, onboarding hints,
-   friend invites, and a release checklist (icon, thumbnails, maturity questionnaire, passes).
+4. **Transactions and release readiness** (v46): Coin packs (built, off; bought Coins never
+   unlock abilities and open cases only where paid random items are allowed), a 7-day daily
+   login streak, one-time hub tips, friend invites, and docs/RELEASE_CHECKLIST.md.
 
 ## Things only you can do in the Creator Dashboard (or that need your approval)
 
