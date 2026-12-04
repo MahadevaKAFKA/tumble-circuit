@@ -13,6 +13,10 @@ on:
         default: check
         type: choice
         options: [check, apply]
+      reuse:
+        description: "optional: icon,thumb1,thumb2,thumb3 image asset ids already uploaded"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -30,9 +34,10 @@ jobs:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
           ROBLOX_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+          REUSE_IDS: ${{ inputs.reuse }}
         run: |
           if [ "${{ inputs.mode }}" = "apply" ]; then
-            python3 scripts/store_media.py --apply
+            python3 scripts/store_media.py --apply --reuse "$REUSE_IDS"
           else
             python3 scripts/store_media.py
           fi

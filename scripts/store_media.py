@@ -65,6 +65,7 @@ def read_media(base, key, place):
         log(f"Place media: no read access (HTTP {res.status}). The key needs 'assets' Read on this experience.")
         return None
     data = res.json() or {}
+    log("Place media fields returned: " + ", ".join(sorted(k for k in data.keys())))
     previews = data.get("previews") or []
     log(f"Place media: icon={data.get('icon') or '(default)'}; {len(previews)} thumbnail(s): "
         + ", ".join(str(p.get("asset")) for p in previews))
@@ -131,6 +132,13 @@ def patch_place(base, key, place, mask, fields):
     res = request("PATCH", f"{base}/assets/v1/assets/{place}?updateMask={mask}", key, body, ctype)
     if res.status >= 300:
         raise PublishError(f"setting the {mask} failed (HTTP {res.status}): {res.text(300)}")
+    data = res.json() or {}
+    log(f"PATCH {mask}: HTTP {res.status}; response fields: " + ", ".join(sorted(data.keys())))
+    if data.get("operationId") or data.get("path", "").startswith("operations/"):
+        state = wait_operation(base, key, data)
+        log(f"PATCH {mask}: operation done; result fields: " + ", ".join(sorted((state.get("response") or {}).keys())))
+    elif data.get("error") or data.get("message"):
+        log(f"PATCH {mask}: answer {json.dumps(data)[:300]}")
     return res
 
 
@@ -150,6 +158,7 @@ def creator_from(universe_data):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="upload and set the media (default: check only)")
+    parser.add_argument("--reuse", default="", help="icon,thumb1,thumb2,thumb3 image asset ids already uploaded")
     args = parser.parse_args(argv)
     key = os.environ.get("ROBLOX_API_KEY", "")
     universe = os.environ.get("ROBLOX_UNIVERSE_ID", "")
@@ -168,9 +177,19 @@ def main(argv=None):
         if not args.apply:
             log("RESULT: check only - nothing was changed.")
             return 0 if before is not None else 1
-        creator = creator_from(uni)
-        icon_id = upload_image(base, key, creator, *ICON)
-        thumb_ids = [upload_image(base, key, creator, *t) for t in THUMBNAILS]
+        reuse = [x for x in re.split(r"[,\s]+", args.reuse.strip()) if x]
+        if reuse:
+            if len(reuse) != 1 + len(THUMBNAILS) or not all(re.fullmatch(r"\d+", x) for x in reuse):
+                raise PublishError("--reuse needs 4 numeric image asset ids: icon,thumb1,thumb2,thumb3")
+            icon_id, thumb_ids = reuse[0], reuse[1:]
+            log("Reusing uploaded images: " + ", ".join(reuse))
+            for aid in reuse:
+                info = request("GET", f"{base}/assets/v1/assets/{aid}?readMask=moderationResult,state", key)
+                log(f"  image {aid}: HTTP {info.status} " + json.dumps({k: v for k, v in (info.json() or {}).items() if k in ("moderationResult", "state", "assetType")})[:200])
+        else:
+            creator = creator_from(uni)
+            icon_id = upload_image(base, key, creator, *ICON)
+            thumb_ids = [upload_image(base, key, creator, *t) for t in THUMBNAILS]
         patch_place(base, key, place, "icon", {"icon": f"assets/{icon_id}"})
         log("Icon set.")
         previews = [{"asset": f"assets/{aid}", "altText": t[2]} for aid, t in zip(thumb_ids, THUMBNAILS)]
