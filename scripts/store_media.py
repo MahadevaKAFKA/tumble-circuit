@@ -102,7 +102,7 @@ def upload_image(base, key, creator, filename, display_name, description):
     path = os.path.join(MEDIA_DIR, filename)
     with open(path, "rb") as fh:
         data = fh.read()
-    creation = {"creator": creator}
+    creation = {"creator": creator, "assetPrivacy": "OpenUse"}  # icons / thumbnails must be Open Use
     payload = json.dumps({
         "assetType": "Image",
         "displayName": display_name[:50],
