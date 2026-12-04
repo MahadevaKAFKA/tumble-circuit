@@ -1,0 +1,38 @@
+name: Store media (icon + thumbnails)
+
+# Manually triggered. "check" only reads the experience's current icon / thumbnails. "apply"
+# uploads docs/promo/concept/00-03 as Image assets and sets them as the place icon and the
+# detail-page thumbnails. Changes nothing else (no visibility, prices or place file).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (read-only) or apply"
+        required: true
+        default: check
+        type: choice
+        options: [check, apply]
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Store media
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+        run: |
+          if [ "${{ inputs.mode }}" = "apply" ]; then
+            python3 scripts/store_media.py --apply
+          else
+            python3 scripts/store_media.py
+          fi
