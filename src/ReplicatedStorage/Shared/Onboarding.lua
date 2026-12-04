@@ -14,7 +14,7 @@ Onboarding.Hints = {
 	{ id = "daily", title = "DAILY STREAK", text = "Come back each day: day 7 of the streak unlocks the Seven-Day Spark trail.", when = function(p)
 		return (p.raceCount or 0) >= 1 and type(p.daily) == "table" and (p.daily.streak or 0) >= 1
 	end },
-	{ id = "case", title = "CASES", text = "You have enough Coins for a STARTER CASE in the LAB.", when = function(p)
+	{ id = "case", title = "CASES", text = "You have enough Coins for a STARTER CASE. Tap CASES to open one.", when = function(p)
 		return (p.coins or 0) >= 250
 	end },
 	{ id = "invite", title = "BRING A FRIEND", text = "Races are better with friends. Open MORE and press INVITE.", action = "invite", when = function(p)
