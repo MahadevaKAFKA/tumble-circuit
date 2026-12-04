@@ -90,7 +90,8 @@ def wait_operation(base, key, op):
         if state.get("done"):
             if state.get("error"):
                 err = state["error"]
-                raise PublishError(f"Roblox rejected the image: {err.get('code', '')} {err.get('message', '')}".strip())
+                log("  operation error details: " + json.dumps({"error": err, "metadata": state.get("metadata")})[:900])
+                raise PublishError(f"Roblox rejected the operation: {err.get('code', '')} {err.get('message', '')}".strip())
             return state
         if time.monotonic() > deadline:
             raise PublishError("timed out waiting for an image upload")
@@ -190,11 +191,17 @@ def main(argv=None):
             creator = creator_from(uni)
             icon_id = upload_image(base, key, creator, *ICON)
             thumb_ids = [upload_image(base, key, creator, *t) for t in THUMBNAILS]
-        patch_place(base, key, place, "icon", {"icon": f"assets/{icon_id}"})
-        log("Icon set.")
+        try:
+            patch_place(base, key, place, "icon", {"icon": f"assets/{icon_id}"})
+            log("Icon set.")
+        except PublishError as err:
+            log(f"Icon: {err}")
         previews = [{"asset": f"assets/{aid}", "altText": t[2]} for aid, t in zip(thumb_ids, THUMBNAILS)]
-        patch_place(base, key, place, "previews", {"previews": previews})
-        log(f"Thumbnails set ({len(previews)}).")
+        try:
+            patch_place(base, key, place, "previews", {"previews": previews})
+            log(f"Thumbnails set ({len(previews)}).")
+        except PublishError as err:
+            log(f"Thumbnails: {err}")
         after = read_media(base, key, place) or {}
         ok_icon = str(after.get("icon") or "").endswith(icon_id)
         got = [str(p.get("asset") or "") for p in (after.get("previews") or [])]
