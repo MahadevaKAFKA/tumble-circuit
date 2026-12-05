@@ -18,6 +18,20 @@ The promo pack adds no monetization. Every deploy stays private.
 Legend: **Done** = implemented and verified by a test that actually ran · **Implemented,
 untested** = needs a Roblox runtime · **Blocked** = needs something not available here.
 
+## 2026-12-04/05 — Store page and release (v52)
+
+- Tip text fix (the cases button is labelled CASES).
+- **Store media** via Open Cloud (new "Store media" workflow, scripts/store_media.py): the four
+  generated promo images (docs/promo/concept) uploaded as Open Use Image assets; icon =
+  137030468148306, thumbnails = 134880377081780, 105029785793622, 83658297923513 (confirmed on
+  the place).
+- **Store page** (Creator Dashboard, with the owner signed in): name fixed from "tumble cirucit"
+  to "Tumble Circuit: Chaos Drop"; promotional text "Code RELEASE: 300 Coins"; description
+  (modes, Ranked, collection, Weekend Rush, code, cosmetic-only); genre Sports & Racing / Racing.
+- **Public release**: owner approved on 2026-12-05. Release form answered No (16+) / No (18+) and
+  Publish pressed; Roblox then requires the **owner's age verification** (QR code / phone) before
+  the game goes public. Waiting on that. Passes and Coin packs stay off sale.
+
 ## 2026-12-01 — Release push 8: sound (v51–v52, private)
 
 - The game was silent (every sound id empty). Picked Roblox-uploaded audio from the Creator Store
